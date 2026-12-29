@@ -149,10 +149,15 @@ function drawTalks() {
 }
 
 function drawWelcome() {
-  list.innerHTML = `<div class="empty reveal welcome">${CITIZEN}<b>Bring your favorites</b>
-<div>Starred more 40C3 talks than you could ever see? Find out which ones you can watch now.</div>
+  const source = (url: string, name: string, path: string) =>
+    `<li><a href="${url}" target="_blank" rel="noopener">${name}</a><span>${path}</span></li>`
+  list.innerHTML = `<div class="empty reveal welcome">${CITIZEN}<b>Watch the talks you starred</b>
+<div>See which videos are out, tick them off, and share your list.</div>
 <div><button class="btn go t-press" id="import">Choose your .ics file</button></div>
-<div class="how">To get the file, log in to the <a href="https://events.ccc.de/congress/2026/hub/en/" target="_blank" rel="noopener">40C3 hub</a>, open Schedule, then My schedule, and choose iCal Export.<br><br>Got a list from a friend? Just open their link.</div></div>`
+<div class="how"><p>Where to get the file</p><ul>
+${source('https://fahrplan.events.ccc.de/congress/2026/fahrplan/', 'Fahrplan', 'My Schedule → Download iCal')}
+${source('https://events.ccc.de/congress/2026/hub/en/schedule/?favorited=1', '40C3 hub', 'My schedule → iCal Export')}
+</ul></div></div>`
   $('import').onclick = () => pickFile()
 }
 
@@ -369,8 +374,14 @@ async function start() {
   }
   app.byId = new Map(app.data.talks.map((t) => [t.id, t]))
   const updated = new Date(app.data.updated)
-  $('updated').textContent =
-    `Videos last updated ${updated.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Berlin' })} Hamburg time.`
+  const when = updated.toLocaleString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Europe/Berlin',
+  })
+  $('updated').textContent = `Videos updated ${when}.`
   const shared = openHash()
   draw()
   if (!shared) restoreVisit()

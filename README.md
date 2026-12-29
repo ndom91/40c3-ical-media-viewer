@@ -8,10 +8,12 @@ You starred 80 talks at 40C3 and made it to six. This turns the rest into a watc
 
 ## How it works
 
-1. **Get your favorites.** On the [40C3 hub](https://events.ccc.de/congress/2026/hub/en/), open Schedule → My schedule → iCal Export and save the file.
+1. **Get your favorites** as an `.ics` file, from wherever you starred them:
+   - [Fahrplan](https://fahrplan.events.ccc.de/congress/2026/fahrplan/): My Schedule → Download iCal
+   - [40C3 hub](https://events.ccc.de/congress/2026/hub/en/schedule/?favorited=1): My schedule → iCal Export
 2. **Drop it in.** You'll see which talks are already on [media.ccc.de](https://media.ccc.de/c/40c3), and which only have a raw stream replay so far. Starred more talks since? Drop in a new export and your list updates.
 3. **Watch and tick off.** Filter by topic, or sort by shortest when you only have half an hour.
-4. **Share it.** Your whole list fits in a link. Friends can save it next to their own and see which talks you both picked.
+4. **Share it.** Tap Share, and your whole list fits in a link. Friends can save it next to their own and see which talks you both picked.
 
 New recordings show up by themselves, checked every two hours. On your phone, choose "Add to Home screen" and it opens like an app.
 

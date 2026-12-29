@@ -43,7 +43,7 @@ async function importFile(source: File, listId = '') {
   const result = parseIcs(await source.text(), app.data.talks)
   if (!result) return toast('That isn’t a calendar file. Look for one ending in .ics.')
   if (!result.talks.length) return toast('No 40C3 talks in there. Is it your favorites export from the hub?')
-  const skipped = result.unknown ? `. Skipped ${result.unknown} that won’t be recorded.` : ''
+  const skipped = result.unknown ? `, ${result.unknown} won’t be recorded` : ''
   closePreview()
   // The same calendar again, say after starring more talks, updates your list.
   const own = mine()
@@ -62,7 +62,7 @@ async function importFile(source: File, listId = '') {
     else toast(`“${existing.name}” is already up to date`)
   } else {
     addList(app.state, result.name || DEFAULT_NAME, result.talks, true)
-    toast(`Added ${plural(result.talks.length, 'talk')}${skipped}`)
+    toast(`${plural(result.talks.length, 'talk')} added${skipped}`, 'Share list', () => void share(), 8000)
   }
   app.state.tab = 'ready'
   app.state.topic = ''

@@ -49,9 +49,9 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('imports a calendar, searches, and ticks off with undo', async ({ page }) => {
-  await expect(page.getByText('Bring your favorites')).toBeVisible()
+  await expect(page.getByText('Watch the talks you starred')).toBeVisible()
   await page.setInputFiles('#file', calendar([...all, 9999]))
-  await expect(message(page)).toHaveText('Added 15 talks. Skipped 1 that won’t be recorded.')
+  await expect(message(page)).toHaveText('15 talks added, 1 won’t be recorded')
   await expect(rows(page)).toHaveCount(13)
 
   await page.locator('#q').click()
@@ -64,6 +64,15 @@ test('imports a calendar, searches, and ticks off with undo', async ({ page }) =
   await expect(rows(page)).toHaveCount(12)
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(rows(page)).toHaveCount(13)
+})
+
+test('offers to share right after importing', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.setInputFiles('#file', calendar([2580, 2590]))
+  await page.getByRole('button', { name: 'Share list' }).click()
+  await expect(message(page)).toHaveText('Link copied')
+  const link = await page.evaluate(() => navigator.clipboard.readText())
+  expect(new URL(link).hash).toBe(shareHash({ name: 'My stars', talks: [2580, 2590] }))
 })
 
 test('importing the same calendar again updates the list', async ({ page }) => {

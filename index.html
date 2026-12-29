@@ -51,7 +51,9 @@
             <span></span
             ><svg class="caret" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5L8 10.5L13 5.5" /></svg>
           </button>
-          <button id="share" class="btn t-press">Share</button>
+          <button id="share" class="btn go t-press">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 11V1.5M4 5L8 1.5L12 5M2 9V14.5H14V9" /></svg>Share
+          </button>
         </div>
         <div id="preview" class="preview" hidden></div>
         <div class="tools has-list">
@@ -77,16 +79,10 @@
       <div id="chips" class="has-list"><div class="band" role="group" aria-label="Topic"></div></div>
       <main id="list" class="band"></main>
       <footer class="band">
-        <p id="updated"></p>
-        <p>Your calendar file never leaves this device. Your lists and ticks are saved in this browser only.</p>
+        <p><span id="updated"></span> Your file and lists stay in this browser.</p>
         <p>
-          An unofficial fan project. Videos come from
-          <a href="https://media.ccc.de/c/40c3" target="_blank" rel="noopener">media.ccc.de</a>, the look from the
-          <a href="https://events.ccc.de/congress/2026/infos/styleguide/" target="_blank" rel="noopener"
-            >40C3 style guide</a
-          >, and the
-          <a href="https://github.com/ndom91/40c3-ical-media-viewer" target="_blank" rel="noopener">code is on GitHub</a
-          >.
+          Unofficial. Videos by <a href="https://media.ccc.de/c/40c3" target="_blank" rel="noopener">media.ccc.de</a>,
+          code on <a href="https://github.com/ndom91/40c3-ical-media-viewer" target="_blank" rel="noopener">GitHub</a>.
         </p>
       </footer>
     </div>

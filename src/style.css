@@ -742,7 +742,7 @@ nav [aria-current] {
 }
 #toast span {
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
   margin: 8px 12px 8px 0;
@@ -918,6 +918,13 @@ footer {
 #share {
   margin-left: auto;
 }
+#share svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
 .preview {
   margin-top: 14px;
   padding: 12px 14px;
@@ -969,9 +976,30 @@ footer {
   color: var(--ink);
 }
 .how {
-  font-size: 14px;
-  padding-top: 20px;
+  padding-top: 18px;
   border-top: 2px solid var(--line);
+  font-size: 14px;
+  text-align: left;
+}
+.how p {
+  margin: 0 0 4px;
+}
+.how ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.how li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  min-height: 44px;
+}
+.how a {
+  min-width: 9ch;
+  font-weight: 700;
+  text-underline-offset: 4px;
 }
 .reveal > :nth-child(4) {
   animation-delay: 120ms;
