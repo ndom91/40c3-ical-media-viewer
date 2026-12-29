@@ -2,14 +2,14 @@
   <a href="https://40c3-ical-media-viewer.vercel.app/"><img src="public/og.png" alt="40C3 Watch_list" width="640"></a>
 </p>
 
-You starred 80 talks at 40C3 and saw six of them. This turns the rest into a watchlist.
+You starred 80 talks at 40C3 and made it to six. This turns the rest into a watchlist.
 
 **[Open the app →](https://40c3-ical-media-viewer.vercel.app/)**
 
 ## How it works
 
-1. **Get your favorites.** On the [40C3 hub](https://events.ccc.de/congress/2026/hub/en/), go to Schedule → My schedule → iCal Export and save the file.
-2. **Drop it in.** You'll see which talks already have a recording on [media.ccc.de](https://media.ccc.de/c/40c3), and which only have a stream replay so far.
+1. **Get your favorites.** On the [40C3 hub](https://events.ccc.de/congress/2026/hub/en/), open Schedule → My schedule → iCal Export and save the file.
+2. **Drop it in.** You'll see which talks are already on [media.ccc.de](https://media.ccc.de/c/40c3), and which only have a raw stream replay so far. Starred more talks since? Drop in a new export and your list updates.
 3. **Watch and tick off.** Filter by topic, or sort by shortest when you only have half an hour.
 4. **Share it.** Your whole list fits in a link. Friends can save it next to their own and see which talks you both picked.
 
@@ -29,10 +29,11 @@ It's plain TypeScript with no runtime dependencies, and it builds to static file
 
 ```sh
 npm install
-npm run dev     # start it locally
-npm test        # run the tests
-npm run build   # build to dist/
-npm run data    # fetch the latest recordings
+npm run dev        # start it locally
+npm test           # unit tests
+npm run test:e2e   # click through it in a browser (npx playwright install first)
+npm run build      # build to dist/
+npm run data       # fetch the latest recordings
 ```
 
 <details>

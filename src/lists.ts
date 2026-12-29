@@ -37,28 +37,29 @@ export function pickFile(listId = '') {
   file.click()
 }
 
-export async function importFile(source: File, listId = '') {
+async function importFile(source: File, listId = '') {
+  if (!app.byId.size) return toast('Still loading the talks. Try again in a moment.')
   if (source.size > MAX_FILE) return toast('That file is too big to be a favorites calendar.')
   const result = parseIcs(await source.text(), app.data.talks)
   if (!result) return toast('That isn’t a calendar file. Look for one ending in .ics.')
-  if (!result.talks.length) return toast('No recorded 40C3 talks found in that calendar.')
-  const skipped = result.unknown ? `. Skipped ${result.unknown} without a recording.` : ''
+  if (!result.talks.length) return toast('No 40C3 talks in there. Is it your favorites export from the hub?')
+  const skipped = result.unknown ? `. Skipped ${result.unknown} that won’t be recorded.` : ''
   closePreview()
-  const existing = find(app.state, listId)
+  // The same calendar again, say after starring more talks, updates your list.
+  const own = mine()
+  const existing = find(app.state, listId) ?? (own?.name === result.name ? own : undefined)
   if (existing) {
     const before = existing.talks
     const added = result.talks.filter((id) => !before.includes(id)).length
     const removed = before.filter((id) => !result.talks.includes(id)).length
     existing.talks = result.talks
     app.state.active = existing.id
-    toast(
-      added || removed ? `${added} added, ${removed} removed${skipped}` : `Already up to date${skipped}`,
-      'Undo',
-      () => {
+    if (added || removed)
+      toast(`${added} added, ${removed} removed${skipped}`, 'Undo', () => {
         existing.talks = before
         commit()
-      },
-    )
+      })
+    else toast(`“${existing.name}” is already up to date`)
   } else {
     addList(app.state, result.name || DEFAULT_NAME, result.talks, true)
     toast(`Added ${plural(result.talks.length, 'talk')}${skipped}`)
@@ -70,7 +71,7 @@ export async function importFile(source: File, listId = '') {
 
 // ---- Share ----
 
-export async function share() {
+async function share() {
   const list = current()
   if (!list) return
   const url = `${location.origin}${location.pathname}${shareHash({ name: list.name === DEFAULT_NAME ? '' : list.name, talks: list.talks })}`
@@ -97,7 +98,7 @@ export function openHash(): boolean {
   if (!shared) return false
   if (shared === 'invalid' || !known(shared.talks).length) {
     clearHash()
-    toast('That list link is damaged. Ask for a new one.')
+    toast('That link doesn’t work. Part of it may be missing, so ask for it again.')
     return false
   }
   const saved = app.state.lists.find((l) => sameTalks(l.talks, normalise(shared.talks)))
@@ -106,12 +107,18 @@ export function openHash(): boolean {
     app.state.active = saved.id
     closePreview()
     if (switched) toast(`You already have this list as “${saved.name}”`)
-  } else app.preview = shared
+  } else {
+    app.preview = shared
+    app.state.tab = 'ready'
+    app.state.topic = ''
+  }
   save()
   return true
 }
 
-const label = (list: SharedList) => list.name || 'A shared list'
+const label = (list: SharedList) => list.name || 'Shared list'
+/** A friend's list saved earlier under the same name. */
+const olderCopy = (list: SharedList) => app.state.lists.find((l) => l.name === label(list) && l.id !== app.state.mine)
 
 export function renderPreview() {
   const box = $('preview')
@@ -120,21 +127,18 @@ export function renderPreview() {
   if (!list) return
   const own = mine()
   const both = own ? list.talks.filter((id) => own.talks.includes(id)).length : 0
-  const older = app.state.lists.find((l) => l.name === list.name && l.id !== app.state.mine)
-  box.innerHTML = `<p><b>${esc(label(list))}</b>${plural(known(list.talks).length, 'talk')} shared with you${both ? `, ${both} also on yours` : ''}</p>
-<div class="act">${older ? '<button class="btn go t-press" data-act="update">Update saved list</button>' : ''}<button class="btn ${older ? '' : 'go '}t-press" data-act="save">${older ? 'Save as new' : 'Save list'}</button><button class="more t-press" data-act="dismiss">${app.state.lists.length ? 'Back to my lists' : 'Not now'}</button></div>`
+  const older = olderCopy(list)
+  box.innerHTML = `<p><b>${esc(label(list))}</b>Someone shared ${plural(known(list.talks).length, 'talk')} with you.${both ? ` ${both} ${both === 1 ? 'is' : 'are'} on your list too.` : ''}</p>
+<div class="act">${older ? '<button class="btn go t-press" data-act="update">Update my copy</button>' : ''}<button class="btn ${older ? '' : 'go '}t-press" data-act="save">${older ? 'Save as new' : 'Save list'}</button><button class="more t-press" data-act="dismiss">${app.state.lists.length ? 'Back to my lists' : 'Not now'}</button></div>`
 }
 
 $('preview').onclick = (e) => {
   const act = (e.target as Element).closest<HTMLElement>('[data-act]')?.dataset.act
   const list = app.preview
   if (!act || !list) return
-  if (act === 'save')
-    toast(
-      `Saved as “${addList(app.state, label(list) === 'A shared list' ? 'Shared list' : list.name, list.talks, false).name}”`,
-    )
+  if (act === 'save') toast(`Saved as “${addList(app.state, label(list), list.talks, false).name}”`)
   if (act === 'update') {
-    const older = app.state.lists.find((l) => l.name === list.name && l.id !== app.state.mine)
+    const older = olderCopy(list)
     if (older) {
       older.talks = normalise(list.talks)
       app.state.active = older.id
@@ -158,17 +162,17 @@ function renderSheet() {
         : `<button class="pick t-press" data-pick="${esc(l.id)}"${active ? ' aria-current="true"' : ''}><i aria-hidden="true"></i><span><b>${esc(l.name)}</b><small>${l.id === s.mine ? 'Yours · ' : ''}${plural(total, 'talk')}, ${seenIn(l.talks)} watched</small></span></button>`
     const actions =
       active && !renaming
-        ? `<div class="ops"><button class="link" data-act="rename">Rename</button><button class="link" data-act="replace">Update from .ics</button>${l.id === s.mine ? '' : '<button class="link" data-act="mine">Make mine</button>'}<button class="link" data-act="delete">Delete</button></div>`
+        ? `<div class="ops"><button class="link" data-act="rename">Rename</button><button class="link" data-act="replace">Update from .ics</button>${l.id === s.mine ? '' : '<button class="link" data-act="mine">This one’s mine</button>'}<button class="link" data-act="delete">Delete</button></div>`
         : ''
     return `<li>${name}${actions}</li>`
   })
-  sheet.firstElementChild!.innerHTML = `<div class="sheet-head"><h2 id="sheet-title">Lists</h2><button class="more t-press" data-act="close">Close</button></div>
+  sheet.firstElementChild!.innerHTML = `<div class="sheet-head"><h2 id="sheet-title">Your lists</h2><button class="more t-press" data-act="close">Close</button></div>
 <ul>${rows.join('')}</ul>
 <button class="btn t-press wide" data-act="add">Add a list from .ics</button>
-<p>To add a friend’s list, open the link they shared.</p>`
+<p>Want a friend’s list here? Open the link they sent you.</p>`
 }
 
-export function openSheet() {
+function openSheet() {
   renaming = false
   renderSheet()
   sheet.showModal()

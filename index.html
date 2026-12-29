@@ -6,12 +6,15 @@
     <title>40C3 Watchlist</title>
     <meta
       name="description"
-      content="Turn your 40C3 favorites into a video queue: see which recordings are up, tick off what you've watched, and share your list."
+      content="Starred more 40C3 talks than you could see? Load your favorites, watch the recordings, tick them off, and share your list."
     />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#dfeed5" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#031202" />
     <meta property="og:title" content="40C3 Watchlist" />
-    <meta property="og:description" content="Your 40C3 favorites as a video queue. Track, tick off, share." />
+    <meta
+      property="og:description"
+      content="Load your 40C3 favorites, watch the recordings, tick them off, and share your list."
+    />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://40c3-ical-media-viewer.vercel.app/" />
     <meta property="og:image" content="https://40c3-ical-media-viewer.vercel.app/og.png" />
@@ -39,7 +42,7 @@
           <div>
             <h1 aria-label="40C3 Watchlist">Watch_list</h1>
             <p id="sub" class="has-list">
-              <span></span><span>, <b class="t-subtle-number"></b> h to watch</span>
+              <span></span><span>, <b class="t-subtle-number"></b> h left</span>
             </p>
           </div>
         </div>
@@ -75,15 +78,15 @@
       <main id="list" class="band"></main>
       <footer class="band">
         <p id="updated"></p>
-        <p>Your calendar file is read on this device and never uploaded. Lists and ticks are stored in this browser.</p>
+        <p>Your calendar file never leaves this device. Your lists and ticks are saved in this browser only.</p>
         <p>
-          Unofficial fan project. Recordings by
-          <a href="https://media.ccc.de/c/40c3" target="_blank" rel="noopener">media.ccc.de</a>, look from the
+          An unofficial fan project. Videos come from
+          <a href="https://media.ccc.de/c/40c3" target="_blank" rel="noopener">media.ccc.de</a>, the look from the
           <a href="https://events.ccc.de/congress/2026/infos/styleguide/" target="_blank" rel="noopener"
             >40C3 style guide</a
-          >
-          (CC0).
-          <a href="https://github.com/ndom91/40c3-ical-media-viewer" target="_blank" rel="noopener">Source</a>
+          >, and the
+          <a href="https://github.com/ndom91/40c3-ical-media-viewer" target="_blank" rel="noopener">code is on GitHub</a
+          >.
         </p>
       </footer>
     </div>
@@ -93,7 +96,11 @@
     <dialog id="sheet" aria-labelledby="sheet-title"><div class="sheet"></div></dialog>
     <input id="file" type="file" accept=".ics,text/calendar" hidden aria-label="Calendar file" />
     <div id="toast" class="t-toast"><span role="status"></span><button id="undo" tabindex="-1">Undo</button></div>
-    <noscript><p class="band">This page needs JavaScript to read your calendar file.</p></noscript>
+    <noscript
+      ><p class="band">
+        This page needs JavaScript, because your calendar file is read right here in the browser.
+      </p></noscript
+    >
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

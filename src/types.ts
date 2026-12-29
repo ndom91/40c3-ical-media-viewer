@@ -1,6 +1,6 @@
 export interface Recording {
   url: string
-  /** Length in minutes, missing while only a preliminary cut is up. */
+  /** Length in minutes, if known. */
   min?: number
 }
 

@@ -73,12 +73,14 @@ function drawFrame() {
   $('switch').hidden = !state.lists.length
   $('share').hidden = !!app.preview
   const [count, hours] = $('sub').children as unknown as [HTMLElement, HTMLElement]
-  count.textContent = `${up.length} of ${all.length} are up`
+  count.textContent = `${up.length} of ${all.length} videos out`
   hours.hidden = !left
   setNumber(hours.querySelector('b')!, Math.max(1, Math.round(left / 60)))
 
   for (const tab of tabs) {
-    setNumber(tab.firstElementChild as HTMLElement, all.filter((t) => kind(t) === tab.dataset.k).length)
+    const n = all.filter((t) => kind(t) === tab.dataset.k).length
+    setNumber(tab.firstElementChild as HTMLElement, n)
+    tab.setAttribute('aria-label', `${TABS[tab.dataset.k as Tab]}: ${plural(n, 'talk')}`)
     if (tab.dataset.k === state.tab && !q) tab.setAttribute('aria-current', 'page')
     else tab.removeAttribute('aria-current')
   }
@@ -113,9 +115,9 @@ function drawFrame() {
 }
 
 const EMPTY: Record<Tab, [string, string]> = {
-  ready: ['All caught up', 'Every released talk on this list is ticked off.'],
-  replay: ['No replays', 'Everything here has a final recording or is watched.'],
-  wait: ['Nothing pending', 'Every talk on this list is up or watched.'],
+  ready: ['All caught up', 'You’ve watched every video that’s out so far.'],
+  replay: ['No replays', 'Raw stream recordings show up here until the edited video is out.'],
+  wait: ['Nothing pending', 'You’re not waiting for any more videos on this list.'],
   seen: ['Nothing watched yet', 'Tick the box beside a talk and it moves here.'],
 }
 
@@ -132,23 +134,25 @@ function drawTalks() {
       groups.push([dayName(day), found.filter((t) => t.day === day && !never(t))])
     groups.push(['Not being recorded', found.filter(never)])
   }
-  const [title, text] = q ? ['No matches', 'Try a speaker, topic or fewer words.'] : EMPTY[state.tab]
+  const [title, text] = q ? ['No matches', 'Try fewer words, or the name of a speaker.'] : EMPTY[state.tab]
+  const hint = !q && state.tab === 'replay' && found.length
   list.innerHTML =
-    groups
+    (hint ? '<p class="hint">Raw stream recordings to tide you over until the edited videos are out.</p>' : '') +
+    (groups
       .filter(([, items]) => items.length)
       .map(
         ([name, items]) =>
           `<section><h2>${esc(name)}<small>${q ? '' : summary(items)}</small><i class="ruler" aria-hidden="true"></i></h2>${items.map((t) => row(t, opened.has(t.id))).join('')}</section>`,
       )
-      .join('') || `<div class="empty${q ? '' : ' reveal'}">${CITIZEN}<b>${title}</b><div>${text}</div></div>`
+      .join('') || `<div class="empty${q ? '' : ' reveal'}">${CITIZEN}<b>${title}</b><div>${text}</div></div>`)
   fillRulers()
 }
 
 function drawWelcome() {
   list.innerHTML = `<div class="empty reveal welcome">${CITIZEN}<b>Bring your favorites</b>
-<div>See which of your starred 40C3 talks have a recording, watch them, and tick them off.</div>
-<div><button class="btn go t-press" id="import">Choose .ics file</button></div>
-<div class="how">Get the file on the <a href="https://events.ccc.de/congress/2026/hub/en/" target="_blank" rel="noopener">40C3 hub</a>: Schedule, My schedule, iCal Export. Or open a list link from a friend.</div></div>`
+<div>Starred more 40C3 talks than you could ever see? Find out which ones you can watch now.</div>
+<div><button class="btn go t-press" id="import">Choose your .ics file</button></div>
+<div class="how">To get the file, log in to the <a href="https://events.ccc.de/congress/2026/hub/en/" target="_blank" rel="noopener">40C3 hub</a>, open Schedule, then My schedule, and choose iCal Export.<br><br>Got a list from a friend? Just open their link.</div></div>`
   $('import').onclick = () => pickFile()
 }
 
@@ -233,9 +237,9 @@ function moveTalk(id: number, add: boolean) {
 
 list.onclick = (e) => {
   const el = e.target as Element
-  const row = el.closest('article')
-  if (!row) return
-  const id = Number(row.dataset.id)
+  const item = el.closest('article')
+  if (!item) return
+  const id = Number(item.dataset.id)
   const link = el.closest<HTMLAnchorElement>('a[target]')
   if (link) {
     const talk = app.byId.get(id)
@@ -251,7 +255,7 @@ list.onclick = (e) => {
     if (open) opened.add(id)
     else opened.delete(id)
     more.setAttribute('aria-expanded', String(open))
-    const panel = row.querySelector<HTMLElement>('.t-acc-panel')!
+    const panel = item.querySelector<HTMLElement>('.t-acc-panel')!
     panel.dataset.open = String(open)
     panel.inert = !open
   }
@@ -351,7 +355,7 @@ document.addEventListener('visibilitychange', () => {
 
 function drawError() {
   document.body.dataset.view = 'error'
-  list.innerHTML = `<div class="empty reveal">${CITIZEN}<b>Couldn’t load the talks</b><div>Check your connection. Your lists are safe.</div><div><button class="btn go t-press" id="retry">Try again</button></div></div>`
+  list.innerHTML = `<div class="empty reveal">${CITIZEN}<b>Couldn’t load the talks</b><div>Are you offline? Your lists are safe either way.</div><div><button class="btn go t-press" id="retry">Try again</button></div></div>`
   $('retry').onclick = () => void start()
 }
 
@@ -366,7 +370,7 @@ async function start() {
   app.byId = new Map(app.data.talks.map((t) => [t.id, t]))
   const updated = new Date(app.data.updated)
   $('updated').textContent =
-    `Recordings last changed ${updated.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Berlin' })} (Hamburg time). Checked every few hours.`
+    `Videos last updated ${updated.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Berlin' })} Hamburg time.`
   const shared = openHash()
   draw()
   if (!shared) restoreVisit()
@@ -379,7 +383,7 @@ const saved = current()
 if (saved) {
   document.body.dataset.view = 'list'
   $('switch').firstElementChild!.textContent = saved.name
-  $('sub').firstElementChild!.textContent = `${plural(saved.talks.length, 'talk')}`
+  $('sub').firstElementChild!.textContent = plural(saved.talks.length, 'talk')
 }
 addEventListener('hashchange', () => openHash() && changeList())
 // Another tab changed something: pick it up.

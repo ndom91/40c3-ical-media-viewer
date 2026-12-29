@@ -1,7 +1,10 @@
 {
   "name": "40c3-ical-media-viewer",
+  "version": "1.0.0",
   "private": true,
-  "version": "0.1.0",
+  "description": "Turns your 40C3 favorites into a watchlist of recordings you can share",
+  "homepage": "https://40c3-ical-media-viewer.vercel.app/",
+  "repository": "github:ndom91/40c3-ical-media-viewer",
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -14,9 +17,11 @@
     "test": "vitest run",
     "typecheck": "tsc",
     "data": "node scripts/update-data.ts",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "prettier": "^3.10.3",
     "typescript": "^7.1.2",
