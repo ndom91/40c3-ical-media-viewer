@@ -4,37 +4,64 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>40C3 Watchlist</title>
-    <meta name="description" content="Turn your 40C3 favorites into a video queue: see which recordings are up, tick off what you've watched, and share your list." />
+    <meta
+      name="description"
+      content="Turn your 40C3 favorites into a video queue: see which recordings are up, tick off what you've watched, and share your list."
+    />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#dfeed5" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#031202" />
     <meta property="og:title" content="40C3 Watchlist" />
     <meta property="og:description" content="Your 40C3 favorites as a video queue. Track, tick off, share." />
     <meta property="og:type" content="website" />
-    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <meta property="og:url" content="https://40c3-ical-media-viewer.vercel.app/" />
+    <meta property="og:image" content="https://40c3-ical-media-viewer.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="40C3 Watch_list: your favorites as a video queue" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icons/favicon-48.png" sizes="48x48" type="image/png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preload" href="/fonts/jersey10.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/hack-regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/hack-bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/data/40c3.json" as="fetch" crossorigin />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body data-view="loading">
     <header class="band">
       <div class="brand">
-        <svg viewBox="146 116 732 873" aria-hidden="true"><path id="cube" fill="currentColor" fill-rule="evenodd" /></svg>
+        <svg viewBox="146 116 732 873" aria-hidden="true">
+          <path id="cube" fill="currentColor" fill-rule="evenodd" />
+        </svg>
         <div>
           <h1 aria-label="40C3 Watchlist">Watch_list</h1>
-          <p id="sub" class="has-list"><span></span><span>, <b class="t-subtle-number"></b> h to watch</span></p>
+          <p id="sub" class="has-list">
+            <span></span><span>, <b class="t-subtle-number"></b> h to watch</span>
+          </p>
         </div>
       </div>
       <div class="listbar has-list">
-        <button id="switch" class="btn t-press" aria-haspopup="dialog"><span></span><svg class="caret" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5L8 10.5L13 5.5" /></svg></button>
+        <button id="switch" class="btn t-press" aria-haspopup="dialog">
+          <span></span><svg class="caret" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5L8 10.5L13 5.5" /></svg>
+        </button>
         <button id="share" class="btn t-press">Share</button>
       </div>
       <div id="preview" class="preview" hidden></div>
-      <div id="prog" class="t-progress has-list" aria-hidden="true"><i></i></div>
       <div class="tools has-list">
         <div class="find">
-          <input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search this list" aria-label="Search this list" />
-          <button id="clr" aria-label="Clear search" tabindex="-1"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2L14 14M14 2L2 14" /></svg></button>
+          <input
+            id="q"
+            type="search"
+            enterkeyhint="search"
+            autocomplete="off"
+            placeholder="Search this list"
+            aria-label="Search this list"
+          />
+          <button id="clr" aria-label="Clear search" tabindex="-1">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2L14 14M14 2L2 14" /></svg>
+          </button>
         </div>
         <select id="sort" aria-label="Sort">
           <option value="day">By day</option>
@@ -42,17 +69,21 @@
         </select>
       </div>
     </header>
-    <nav class="has-list" aria-label="Views"><div id="tabs"><span class="t-tabs-pill" aria-hidden="true"></span></div></nav>
+    <nav class="has-list" aria-label="Views">
+      <div id="tabs"><span class="t-tabs-pill" aria-hidden="true"></span></div>
+    </nav>
     <div id="chips" class="has-list"><div class="band" role="group" aria-label="Topic"></div></div>
     <main id="list" class="band"></main>
     <footer class="band">
       <p id="updated"></p>
+      <p>Your calendar file is read on this device and never uploaded. Lists and ticks are stored in this browser.</p>
       <p>
-        Your calendar file is read on this device and never uploaded. Lists and ticks are stored in this browser.
-      </p>
-      <p>
-        Unofficial fan project. Recordings by <a href="https://media.ccc.de/c/40c3" target="_blank" rel="noopener">media.ccc.de</a>, look from the
-        <a href="https://events.ccc.de/congress/2026/infos/styleguide/" target="_blank" rel="noopener">40C3 style guide</a> (CC0).
+        Unofficial fan project. Recordings by
+        <a href="https://media.ccc.de/c/40c3" target="_blank" rel="noopener">media.ccc.de</a>, look from the
+        <a href="https://events.ccc.de/congress/2026/infos/styleguide/" target="_blank" rel="noopener"
+          >40C3 style guide</a
+        >
+        (CC0).
         <a href="https://github.com/ndom91/40c3-ical-media-viewer" target="_blank" rel="noopener">Source</a>
       </p>
     </footer>

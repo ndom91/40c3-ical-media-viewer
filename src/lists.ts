@@ -51,10 +51,14 @@ export async function importFile(source: File, listId = '') {
     const removed = before.filter((id) => !result.talks.includes(id)).length
     existing.talks = result.talks
     app.state.active = existing.id
-    toast(added || removed ? `${added} added, ${removed} removed${skipped}` : `Already up to date${skipped}`, 'Undo', () => {
-      existing.talks = before
-      commit()
-    })
+    toast(
+      added || removed ? `${added} added, ${removed} removed${skipped}` : `Already up to date${skipped}`,
+      'Undo',
+      () => {
+        existing.talks = before
+        commit()
+      },
+    )
   } else {
     addList(app.state, result.name || DEFAULT_NAME, result.talks, true)
     toast(`Added ${plural(result.talks.length, 'talk')}${skipped}`)
@@ -125,7 +129,10 @@ $('preview').onclick = (e) => {
   const act = (e.target as Element).closest<HTMLElement>('[data-act]')?.dataset.act
   const list = app.preview
   if (!act || !list) return
-  if (act === 'save') toast(`Saved as “${addList(app.state, label(list) === 'A shared list' ? 'Shared list' : list.name, list.talks, false).name}”`)
+  if (act === 'save')
+    toast(
+      `Saved as “${addList(app.state, label(list) === 'A shared list' ? 'Shared list' : list.name, list.talks, false).name}”`,
+    )
   if (act === 'update') {
     const older = app.state.lists.find((l) => l.name === list.name && l.id !== app.state.mine)
     if (older) {
@@ -145,12 +152,14 @@ function renderSheet() {
   const rows = s.lists.map((l) => {
     const active = !app.preview && l.id === s.active
     const total = known(l.talks).length
-    const name = active && renaming
-      ? `<form class="rename"><input name="name" value="${esc(l.name)}" maxlength="60" aria-label="List name" autocomplete="off" enterkeyhint="done" /><button class="btn go t-press">Save</button></form>`
-      : `<button class="pick t-press" data-pick="${esc(l.id)}"${active ? ' aria-current="true"' : ''}><i aria-hidden="true"></i><span><b>${esc(l.name)}</b><small>${l.id === s.mine ? 'Yours · ' : ''}${plural(total, 'talk')}, ${seenIn(l.talks)} watched</small></span></button>`
-    const actions = active && !renaming
-      ? `<div class="ops"><button class="link" data-act="rename">Rename</button><button class="link" data-act="replace">Update from .ics</button>${l.id === s.mine ? '' : '<button class="link" data-act="mine">Make mine</button>'}<button class="link" data-act="delete">Delete</button></div>`
-      : ''
+    const name =
+      active && renaming
+        ? `<form class="rename"><input name="name" value="${esc(l.name)}" maxlength="60" aria-label="List name" autocomplete="off" enterkeyhint="done" /><button class="btn go t-press">Save</button></form>`
+        : `<button class="pick t-press" data-pick="${esc(l.id)}"${active ? ' aria-current="true"' : ''}><i aria-hidden="true"></i><span><b>${esc(l.name)}</b><small>${l.id === s.mine ? 'Yours · ' : ''}${plural(total, 'talk')}, ${seenIn(l.talks)} watched</small></span></button>`
+    const actions =
+      active && !renaming
+        ? `<div class="ops"><button class="link" data-act="rename">Rename</button><button class="link" data-act="replace">Update from .ics</button>${l.id === s.mine ? '' : '<button class="link" data-act="mine">Make mine</button>'}<button class="link" data-act="delete">Delete</button></div>`
+        : ''
     return `<li>${name}${actions}</li>`
   })
   sheet.firstElementChild!.innerHTML = `<div class="sheet-head"><h2 id="sheet-title">Lists</h2><button class="more t-press" data-act="close">Close</button></div>

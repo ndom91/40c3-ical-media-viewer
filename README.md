@@ -1,71 +1,54 @@
-# 40C3 Watchlist
+<p align="center">
+  <a href="https://40c3-ical-media-viewer.vercel.app/"><img src="public/og.png" alt="40C3 Watch_list" width="640"></a>
+</p>
 
-Turns your 40C3 favorites into a video queue: see which talks have a recording on
-[media.ccc.de](https://media.ccc.de/c/40c3), watch them, tick them off, and share the list.
+You starred 80 talks at 40C3 and saw six of them. This turns the rest into a watchlist.
 
-**[40c3-ical-media-viewer.vercel.app](https://40c3-ical-media-viewer.vercel.app/)**
+**[Open the app →](https://40c3-ical-media-viewer.vercel.app/)**
 
-1. On the [40C3 hub](https://events.ccc.de/congress/2026/hub/en/), open Schedule → My schedule → iCal Export and save the file.
-2. Open the app and choose the `.ics` file.
-3. Use **Share** to send your list to a friend. They can save it next to their own.
+## How it works
 
-The calendar file is read in the browser and never uploaded. Lists and ticks live in `localStorage`.
-There is no backend and no tracking.
+1. **Get your favorites.** On the [40C3 hub](https://events.ccc.de/congress/2026/hub/en/), go to Schedule → My schedule → iCal Export and save the file.
+2. **Drop it in.** You'll see which talks already have a recording on [media.ccc.de](https://media.ccc.de/c/40c3), and which only have a stream replay so far.
+3. **Watch and tick off.** Filter by topic, or sort by shortest when you only have half an hour.
+4. **Share it.** Your whole list fits in a link. Friends can save it next to their own and see which talks you both picked.
 
-> The hub's iCal *feed URL* contains your login. Import the file, and don't post the URL anywhere.
+New recordings show up by themselves, checked every two hours. On your phone, choose "Add to Home screen" and it opens like an app.
 
-## Development
+## Your data stays with you
 
-Needs Node 22.18 or newer.
+There are no accounts, no tracking and no server. Your calendar is read in your browser and never uploaded, and your lists and ticks are stored there too. That also means they don't sync between devices, but a share link gets a list from one to the other.
+
+One caution: the hub's iCal *link* contains your login. Use the downloaded file here, and don't post the link anywhere.
+
+<p align="center"><img src="docs/screenshot.png" alt="The watchlist on a phone" width="280"></p>
+
+## Run it yourself
+
+It's plain TypeScript with no runtime dependencies, and it builds to static files. You need Node 22.18 or newer.
 
 ```sh
 npm install
-npm run dev      # local server
-npm test         # unit tests
-npm run build    # type check and build to dist/
-npm run data     # refresh public/data/40c3.json
+npm run dev     # start it locally
+npm test        # run the tests
+npm run build   # build to dist/
+npm run data    # fetch the latest recordings
 ```
 
-It's a static site in plain TypeScript with no runtime dependencies, so any static host works.
+<details>
+<summary>How the pieces fit</summary>
 
-| File | What it does |
-| --- | --- |
-| `scripts/update-data.ts` | Merges the schedule, recordings and stream replays into one JSON file |
-| `src/ics.ts` | Reads which talks are in a calendar |
-| `src/codec.ts` | Share link format |
-| `src/store.ts` | Saved lists and ticks |
-| `src/lists.ts` | Import, share, preview and switch lists |
-| `src/view.ts`, `src/main.ts` | Talk rows and page behavior |
+- [`scripts/update-data.ts`](scripts/update-data.ts) merges the schedule, the recordings and the stream replays into `public/data/40c3.json`. A [GitHub Action](.github/workflows/update-data.yml) runs it and commits only when something changed.
+- [`src/ics.ts`](src/ics.ts) reads which talks are in a calendar, and nothing else.
+- [`src/codec.ts`](src/codec.ts) defines the share link: `#list=40c3.1.<payload>&name=<name>`. The payload holds the gaps between sorted talk numbers. It sits after the `#`, so it never reaches the server. Links already out there must keep working, so a new format needs a new version number.
+- [`src/store.ts`](src/store.ts) holds the saved lists and ticks. [`src/lists.ts`](src/lists.ts), [`src/view.ts`](src/view.ts) and [`src/main.ts`](src/main.ts) put it all on screen.
 
-## Data
+After the congress, once a day is enough for the Action. GitHub pauses it after 60 days without a commit.
 
-[`update-data.yml`](.github/workflows/update-data.yml) runs every two hours and commits only when something
-changed. It refuses to save if talks or recordings suddenly drop by more than 20%. Events that will never
-have a recording, such as workshops, are left out.
+</details>
 
-Once the recordings are complete, change its schedule to once a day or remove it. GitHub also pauses
-scheduled workflows after 60 days without repository activity.
+## Thanks
 
-Sources: [schedule](https://api.events.ccc.de/congress/2026/schedule.json),
-[media.ccc.de API](https://api.media.ccc.de/public/conferences/40c3),
-[stream replays](https://streaming.media.ccc.de/40c3/relive).
+To everyone behind [c3voc](https://c3voc.de/) and [media.ccc.de](https://media.ccc.de/), who record and publish all of this. The look, cube and citizen come from the [40C3 style guide](https://events.ccc.de/congress/2026/infos/styleguide/) (CC0), the motion from [transitions.dev](https://transitions.dev), and the fonts are [Jersey 10](public/fonts/LICENSE-Jersey10.txt) and [Hack](public/fonts/LICENSE-Hack.txt).
 
-## Share links
-
-```
-/#list=40c3.1.<payload>&name=<name>
-```
-
-The payload is the sorted talk numbers, stored as the gaps between them (LEB128 varints, base64url). 80 talks
-take about 110 characters. Everything sits after the `#`, so it never reaches the server. If the format ever
-changes, raise the version and keep reading the old one.
-
-## Credits
-
-Unofficial fan project, not affiliated with the CCC.
-
-- Look, cube and citizen: [40C3 style guide](https://events.ccc.de/congress/2026/infos/styleguide/), CC0
-- Transitions: [transitions.dev](https://transitions.dev)
-- Fonts: [Jersey 10](public/fonts/LICENSE-Jersey10.txt) (OFL), [Hack](public/fonts/LICENSE-Hack.txt) (MIT and Bitstream Vera)
-
-Code: [MIT](LICENSE)
+This is an unofficial fan project. The code is [MIT licensed](LICENSE).

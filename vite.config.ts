@@ -5,5 +5,7 @@ import { defineConfig } from 'vitest/config'
 const { headers } = JSON.parse(readFileSync(new URL('./vercel.json', import.meta.url), 'utf8'))
 
 export default defineConfig({
-  preview: { headers: Object.fromEntries(headers[0].headers.map((h: { key: string; value: string }) => [h.key, h.value])) },
+  preview: {
+    headers: Object.fromEntries(headers[0].headers.map((h: { key: string; value: string }) => [h.key, h.value])),
+  },
 })

@@ -1,29 +1,36 @@
 import { CITIZEN, CUBE } from './art.ts'
-import { app, current, isSeen, kind, mine, read, save, talks, write } from './app.ts'
-import { $, calm, esc, plural, setNumber, smooth, toast, token } from './dom.ts'
+import { app, current, isSeen, kind, mine, save, talks } from './app.ts'
+import { $, esc, plural, setNumber, smooth, toast } from './dom.ts'
 import { openHash, pickFile, renderPreview, setupLists } from './lists.ts'
+import { arrive, leave, stay } from './rows.ts'
+import { fillRulers, forgetScroll, rememberTab, restoreTab, restoreVisit, saveScroll, toFirstTalk } from './scroll.ts'
 import { KEY, revive, type Tab } from './store.ts'
-import { TABS, color, dayName, row, summary, topic } from './view.ts'
+import { TABS, color, dayName, length, row, summary, topic } from './view.ts'
 import type { Dataset, Talk } from './types.ts'
 
-const SCROLL_KEY = `${KEY}-scroll`
 const list = $('list')
 const search = $<HTMLInputElement>('q')
 const sort = $<HTMLSelectElement>('sort')
 const chips = $('chips')
 const chipBox = chips.firstElementChild as HTMLElement
 const opened = new Set<number>()
-const scrollOf: Partial<Record<Tab, number>> = {}
 
 $('cube').setAttribute('d', CUBE)
 
 const query = () => search.value.trim().toLowerCase()
 const matching = (q: string) =>
-  talks().filter((t) => (q ? `${t.title} ${t.by} ${t.track} ${t.about}`.toLowerCase().includes(q) : kind(t) === app.state.tab))
+  talks().filter((t) =>
+    q ? `${t.title} ${t.by} ${t.track} ${t.about}`.toLowerCase().includes(q) : kind(t) === app.state.tab,
+  )
 
 // ---- Tabs: built once, so the marker slides and the counts cross-fade ----
 
-$('tabs').insertAdjacentHTML('beforeend', Object.entries(TABS).map(([k, label]) => `<button data-k="${k}"><b class="t-subtle-number"></b>${label}</button>`).join(''))
+$('tabs').insertAdjacentHTML(
+  'beforeend',
+  Object.entries(TABS)
+    .map(([k, label]) => `<button data-k="${k}"><b class="t-subtle-number"></b>${label}</button>`)
+    .join(''),
+)
 const pill = $('tabs').querySelector<HTMLElement>('.t-tabs-pill')!
 const tabs = [...$('tabs').querySelectorAll('button')]
 
@@ -60,7 +67,6 @@ function drawFrame() {
   count.textContent = `${up.length} of ${all.length} are up`
   hours.hidden = !left
   setNumber(hours.querySelector('b')!, Math.max(1, Math.round(left / 60)))
-  ;($('prog').firstElementChild as HTMLElement).style.setProperty('--value', String(up.length ? up.filter(isSeen).length / up.length : 0))
 
   for (const tab of tabs) {
     setNumber(tab.firstElementChild as HTMLElement, all.filter((t) => kind(t) === tab.dataset.k).length)
@@ -73,11 +79,14 @@ function drawFrame() {
   const counts = new Map<string, number>()
   for (const t of found) counts.set(topic(t), (counts.get(topic(t)) ?? 0) + 1)
   if (!counts.has(state.topic)) state.topic = ''
-  chips.hidden = counts.size < 2
   const view = q ? 'search' : state.tab
   const existing = [...chipBox.children] as HTMLElement[]
   const total = (label: string) => String(label ? counts.get(label) : found.length)
-  if (chipView === view && existing.length === counts.size + 1 && existing.every((b) => !b.dataset.t || counts.has(b.dataset.t)))
+  if (
+    chipView === view &&
+    existing.length === counts.size + 1 &&
+    existing.every((b) => !b.dataset.t || counts.has(b.dataset.t))
+  )
     // Same topics as before: update in place so the selection fades across.
     for (const b of existing) {
       b.setAttribute('aria-pressed', String(b.dataset.t === state.topic))
@@ -85,11 +94,13 @@ function drawFrame() {
     }
   else
     chipBox.innerHTML = ['', ...[...counts.keys()].sort((a, b) => counts.get(b)! - counts.get(a)!)]
-      .map((label) => `<button data-t="${esc(label)}" style="--c:${label ? color(label) : 'var(--acc)'}" aria-pressed="${label === state.topic}"><span class="t-press">${esc(label || 'All')} <b>${total(label)}</b></span></button>`)
+      .map(
+        (label) =>
+          `<button data-t="${esc(label)}" style="--c:${label ? color(label) : 'var(--acc)'}" aria-pressed="${label === state.topic}"><span class="t-press">${esc(label || 'All')} <b>${total(label)}</b></span></button>`,
+      )
       .join('')
   chipView = view
   sort.value = state.sort
-  sort.hidden = !q && (state.tab === 'wait' || state.tab === 'replay')
 }
 
 const EMPTY: Record<Tab, [string, string]> = {
@@ -105,18 +116,23 @@ function drawTalks() {
   const found = matching(q).filter((t) => !state.topic || topic(t) === state.topic)
   const groups: [string, Talk[]][] = []
   if (q) groups.push([plural(found.length, 'result'), found])
-  else if (state.sort === 'short' && !sort.hidden) groups.push(['Shortest first', [...found].sort((a, b) => (a.rec?.min ?? 999) - (b.rec?.min ?? 999))])
+  else if (state.sort === 'short') groups.push(['Shortest first', [...found].sort((a, b) => length(a) - length(b))])
   else {
     const never = (t: Talk) => state.tab === 'wait' && !!t.norec
-    for (const day of new Set(found.map((t) => t.day))) groups.push([dayName(day), found.filter((t) => t.day === day && !never(t))])
+    for (const day of new Set(found.map((t) => t.day)))
+      groups.push([dayName(day), found.filter((t) => t.day === day && !never(t))])
     groups.push(['Not being recorded', found.filter(never)])
   }
   const [title, text] = q ? ['No matches', 'Try a speaker, topic or fewer words.'] : EMPTY[state.tab]
   list.innerHTML =
     groups
       .filter(([, items]) => items.length)
-      .map(([name, items]) => `<section><h2>${esc(name)}<small>${q ? '' : summary(items)}</small></h2>${items.map((t) => row(t, opened.has(t.id))).join('')}</section>`)
+      .map(
+        ([name, items]) =>
+          `<section><h2>${esc(name)}<small>${q ? '' : summary(items)}</small><i class="ruler" aria-hidden="true"></i></h2>${items.map((t) => row(t, opened.has(t.id))).join('')}</section>`,
+      )
       .join('') || `<div class="empty${q ? '' : ' reveal'}">${CITIZEN}<b>${title}</b><div>${text}</div></div>`
+  fillRulers()
 }
 
 function drawWelcome() {
@@ -147,31 +163,14 @@ list.onanimationend = (e) => e.target === list && list.classList.remove('enter')
 function changeList() {
   search.value = ''
   search.parentElement!.classList.remove('has')
-  for (const k in scrollOf) delete scrollOf[k as Tab]
+  forgetScroll()
   draw()
   scrollTo(0, 0)
-  untuck()
   enter(0)
 }
 
-// ---- Topics tuck away while scrolling down ----
-
-let lastY = scrollY
-function untuck() {
-  document.body.classList.remove('tuck')
-  lastY = scrollY
-}
-addEventListener('scroll', () => {
-  const delta = scrollY - lastY
-  if (Math.abs(delta) < 8) return
-  lastY = scrollY
-  const inside = scrollY > list.offsetTop + 40 && scrollY + innerHeight < document.documentElement.scrollHeight - 4
-  document.body.classList.toggle('tuck', delta > 0 && inside && !chips.contains(document.activeElement))
-}, { passive: true })
-
 // ---- Watched ticks ----
 
-const leaving = new WeakMap<Element, number>()
 const article = (id: number) => list.querySelector<HTMLElement>(`[data-id="${id}"]`)
 
 function setSeen(id: number, value: boolean) {
@@ -180,33 +179,15 @@ function setSeen(id: number, value: boolean) {
   save()
 }
 
-function gone(el: HTMLElement) {
+/** Takes a row off the page without redrawing the rest. */
+function removeRow(el: HTMLElement) {
   if (!el.isConnected) return
   const section = el.closest('section')!
   el.remove()
   const ids = [...section.querySelectorAll('article')].map((a) => Number(a.dataset.id))
   if (!ids.length) return drawTalks()
   section.querySelector('small')!.textContent = summary(ids.flatMap((id) => app.byId.get(id) ?? []))
-}
-
-/** Lets the check draw, fades the row, then folds its slot. */
-function leave(el: HTMLElement, ticked: boolean) {
-  if (calm.matches) return gone(el)
-  const wait = ticked ? token('--check-draw') - 50 : token('--check-uncheck')
-  leaving.set(el, window.setTimeout(() => {
-    el.dataset.state = 'closed'
-    leaving.set(el, window.setTimeout(() => gone(el), token('--rows-exit') + token('--rows-collapse') + 40))
-  }, wait))
-}
-
-/** Unfolds a row that just came back. */
-function arrive(id: number) {
-  const el = article(id)
-  if (!el || calm.matches || query()) return
-  el.dataset.state = 'closed'
-  el.dataset.new = ''
-  requestAnimationFrame(() => requestAnimationFrame(() => (el.dataset.state = 'open')))
-  setTimeout(() => delete el.dataset.new, token('--rows-flash-dur') + token('--rows-enter'))
+  fillRulers()
 }
 
 function tick(id: number) {
@@ -216,15 +197,14 @@ function tick(id: number) {
   toast(value ? 'Marked as watched' : 'Back on the list', 'Undo', () => {
     setSeen(id, !value)
     draw()
-    arrive(id)
+    if (!query()) arrive(article(id))
   })
   const el = article(id)
   if (!el) return draw()
-  clearTimeout(leaving.get(el))
-  el.dataset.state = 'open'
+  stay(el)
   el.querySelector('.tick')!.setAttribute('aria-pressed', String(value))
   drawFrame()
-  if (!query() && kind(app.byId.get(id)!) !== app.state.tab) leave(el, value)
+  if (!query() && kind(app.byId.get(id)!) !== app.state.tab) leave(el, value, () => removeRow(el))
 }
 
 function moveTalk(id: number, add: boolean) {
@@ -238,7 +218,7 @@ function moveTalk(id: number, add: boolean) {
     own.talks = before
     save()
     draw()
-    if (!add) arrive(id)
+    if (!add) arrive(article(id))
   })
 }
 
@@ -281,7 +261,8 @@ $('tabs').onclick = (e) => {
   const from = tabs.findIndex((b) => b.dataset.k === state.tab)
   const same = button.dataset.k === state.tab && !searching
   toast()
-  if (!searching) scrollOf[state.tab] = scrollY
+  const before = scrollY
+  if (!searching) rememberTab()
   state.tab = button.dataset.k as Tab
   state.topic = ''
   search.value = ''
@@ -289,8 +270,7 @@ $('tabs').onclick = (e) => {
   save()
   draw()
   if (same) return scrollTo({ top: 0, behavior: smooth() })
-  scrollTo(0, scrollOf[state.tab] ?? 0)
-  untuck()
+  restoreTab(before)
   enter(Math.sign(tabs.indexOf(button) - from))
 }
 
@@ -302,10 +282,7 @@ chips.onclick = (e) => {
   draw()
   enter(0)
   button.scrollIntoView({ inline: 'center', block: 'nearest', behavior: smooth() })
-  const top = list.getBoundingClientRect().top + scrollY - chips.offsetHeight
-  if (scrollY > top) scrollTo(0, top)
-  button.blur()
-  untuck()
+  toFirstTalk()
 }
 
 sort.onchange = () => {
@@ -325,7 +302,8 @@ search.oninput = searched
 search.onkeydown = (e) => e.key === 'Enter' && search.blur()
 search.onfocus = () => {
   // Phones: bring the box to the top so results show above the keyboard.
-  if (innerWidth < 760) setTimeout(() => scrollTo({ top: search.getBoundingClientRect().top + scrollY - 8, behavior: smooth() }), 60)
+  if (innerWidth < 760)
+    setTimeout(() => scrollTo({ top: search.getBoundingClientRect().top + scrollY - 8, behavior: smooth() }), 60)
 }
 $('clr').onclick = () => {
   search.value = ''
@@ -344,12 +322,13 @@ function askFinished() {
   if (talk && minutes < 5) return
   app.state.opened = null
   save()
-  if (talk && !isSeen(talk) && minutes < 720) toast(`Finished “${talk.title}”?`, 'Tick it off', () => tick(talk.id), 10_000)
+  if (talk && !isSeen(talk) && minutes < 720)
+    toast(`Finished “${talk.title}”?`, 'Tick it off', () => tick(talk.id), 10_000)
 }
 
 let drawn = Date.now()
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) return write(SCROLL_KEY, JSON.stringify({ tab: app.state.tab, list: app.state.active, y: scrollY, at: Date.now() }))
+  if (document.hidden) return saveScroll()
   if (Date.now() - drawn > 60_000) {
     // "Starts" and "On now" labels go stale.
     drawn = Date.now()
@@ -357,19 +336,6 @@ document.addEventListener('visibilitychange', () => {
   }
   askFinished()
 })
-
-function restoreScroll() {
-  try {
-    const last = JSON.parse(read(SCROLL_KEY) ?? 'null')
-    if (last?.tab !== app.state.tab || last.list !== app.state.active || Date.now() - last.at > 6 * 3_600_000) return
-    requestAnimationFrame(() => {
-      scrollTo(0, last.y)
-      untuck()
-    })
-  } catch {
-    // Not worth more than starting at the top.
-  }
-}
 
 // ---- Start ----
 
@@ -389,14 +355,22 @@ async function start() {
   }
   app.byId = new Map(app.data.talks.map((t) => [t.id, t]))
   const updated = new Date(app.data.updated)
-  $('updated').textContent = `Recordings last changed ${updated.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Berlin' })} (Hamburg time). Checked every few hours.`
+  $('updated').textContent =
+    `Recordings last changed ${updated.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Berlin' })} (Hamburg time). Checked every few hours.`
   const shared = openHash()
   draw()
-  if (!shared) restoreScroll()
+  if (!shared) restoreVisit()
   askFinished()
 }
 
 setupLists(changeList)
+// Returning visitors get their layout at once, so nothing jumps when the talks arrive.
+const saved = current()
+if (saved) {
+  document.body.dataset.view = 'list'
+  $('switch').firstElementChild!.textContent = saved.name
+  $('sub').firstElementChild!.textContent = `${plural(saved.talks.length, 'talk')}`
+}
 addEventListener('hashchange', () => openHash() && changeList())
 // Another tab changed something: pick it up.
 addEventListener('storage', (e) => {

@@ -6,8 +6,18 @@ import { addList, find, fresh, removeList, revive, uniqueName } from '../src/sto
 import type { Talk } from '../src/types.ts'
 
 const talk = (id: number, guid = `guid-${id}`): Talk => ({
-  id, guid, title: `Talk ${id}`, start: 0, end: 0, day: 1, room: 'fork', track: '', by: '', about: '',
-  hub: 'https://events.ccc.de/', media: 'https://media.ccc.de/',
+  id,
+  guid,
+  title: `Talk ${id}`,
+  start: 0,
+  end: 0,
+  day: 1,
+  room: 'fork',
+  track: '',
+  by: '',
+  about: '',
+  hub: 'https://events.ccc.de/',
+  media: 'https://media.ccc.de/',
 })
 
 describe('share links', () => {
@@ -41,10 +51,14 @@ describe('calendar import', () => {
   it('matches by guid, then by number in the URL, across folded lines', () => {
     const file = ics(
       'BEGIN:VEVENT\r\nSUMMARY:x\r\nUID:GUID-2580\r\nEND:VEVENT\r\n' +
-      'BEGIN:VEVENT\r\nUID:other\r\nURL:https://events.ccc.de/congress/2026/hub/en/event/40c3-30\r\n 11-fake-devs/\r\nEND:VEVENT\r\n' +
-      'BEGIN:VEVENT\r\nUID:nope\r\nURL:https://events.ccc.de/congress/2026/hub/en/event/some-workshop/\r\nEND:VEVENT',
+        'BEGIN:VEVENT\r\nUID:other\r\nURL:https://events.ccc.de/congress/2026/hub/en/event/40c3-30\r\n 11-fake-devs/\r\nEND:VEVENT\r\n' +
+        'BEGIN:VEVENT\r\nUID:nope\r\nURL:https://events.ccc.de/congress/2026/hub/en/event/some-workshop/\r\nEND:VEVENT',
     )
-    expect(parseIcs(file, [talk(2580), talk(3011)])).toEqual({ name: "ndom91's favorites", talks: [2580, 3011], unknown: 1 })
+    expect(parseIcs(file, [talk(2580), talk(3011)])).toEqual({
+      name: "ndom91's favorites",
+      talks: [2580, 3011],
+      unknown: 1,
+    })
   })
   it('refuses files that are not calendars', () => {
     expect(parseIcs('<html>', [])).toBeNull()
@@ -74,24 +88,61 @@ describe('saved lists', () => {
   })
   it('survives broken storage', () => {
     expect(revive('{oops')).toEqual(fresh())
-    expect(revive('{"lists":[{"id":"a","talks":[3,"x",3]},null],"active":"zz","seen":{"5":1,"__proto__x":1}}')).toMatchObject({
-      lists: [{ id: 'a', name: 'My favorites', talks: [3] }], active: 'a', mine: null, seen: { 5: 1 },
+    expect(
+      revive('{"lists":[{"id":"a","talks":[3,"x",3]},null],"active":"zz","seen":{"5":1,"__proto__x":1}}'),
+    ).toMatchObject({
+      lists: [{ id: 'a', name: 'My favorites', talks: [3] }],
+      active: 'a',
+      mine: null,
+      seen: { 5: 1 },
     })
   })
 })
 
 describe('data merge', () => {
   const event = (id: number, extra = {}) => ({
-    id, guid: `g${id}`, slug: `40c3-${id}-x`, title: ` T  ${id}`, date: '2026-12-27T11:00:00+01:00', duration: '00:40', ...extra,
+    id,
+    guid: `g${id}`,
+    slug: `40c3-${id}-x`,
+    title: ` T  ${id}`,
+    date: '2026-12-27T11:00:00+01:00',
+    duration: '00:40',
+    ...extra,
   })
   const schedule = (rooms: object): Schedule =>
-    ({ schedule: { conference: { acronym: '40c3', title: '40C3', rooms: [{ name: 'fork', stream_id: 's3' }, { name: 'lab' }],
-      days: [{ index: 1, date: '2026-12-27', rooms }] } } }) as Schedule
-  const media: Media = { events: [{ guid: 'g1', frontend_link: 'https://media.ccc.de/v/one', length: 2383 }, { guid: 'g2', frontend_link: 'javascript:x' }, { guid: 'g7', frontend_link: 'https://media.ccc.de/v/seven', length: 60 }] }
+    ({
+      schedule: {
+        conference: {
+          acronym: '40c3',
+          title: '40C3',
+          rooms: [{ name: 'fork', stream_id: 's3' }, { name: 'lab' }],
+          days: [{ index: 1, date: '2026-12-27', rooms }],
+        },
+      },
+    }) as Schedule
+  const media: Media = {
+    events: [
+      { guid: 'g1', frontend_link: 'https://media.ccc.de/v/one', length: 2383 },
+      { guid: 'g2', frontend_link: 'javascript:x' },
+      { guid: 'g7', frontend_link: 'https://media.ccc.de/v/seven', length: 60 },
+    ],
+  }
 
   it('works out recording, replay and no-recording states', () => {
-    const { talks } = merge(schedule({ fork: [event(1), event(2), event(3), event(4), event(5, { do_not_record: true })], lab: [event(6)], stage: [event(7), event(8)] }), media, new Set(['g1', 'g3']))
-    expect(talks[0]).toMatchObject({ title: 'T 1', rec: { url: 'https://media.ccc.de/v/one', min: 39 }, end: Date.parse('2026-12-27T11:40:00+01:00') / 1000 })
+    const { talks } = merge(
+      schedule({
+        fork: [event(1), event(2), event(3), event(4), event(5, { do_not_record: true })],
+        lab: [event(6)],
+        stage: [event(7), event(8)],
+      }),
+      media,
+      new Set(['g1', 'g3']),
+    )
+    expect(talks[0]).toMatchObject({
+      title: 'T 1',
+      rec: { url: 'https://media.ccc.de/v/one', min: 39 },
+      end: Date.parse('2026-12-27T11:40:00+01:00') / 1000,
+    })
     expect(talks[0]!.replay).toBeUndefined()
     expect(talks[1]!.rec).toEqual({ url: 'https://media.ccc.de/v/40c3-2-x' })
     expect(talks[2]!.replay).toBe('https://streaming.media.ccc.de/40c3/relive/g3')
@@ -106,7 +157,11 @@ describe('data merge', () => {
     expect(talkId({ id: 7, guid: 'ffffffff-', slug: '40c3-party-2026-x' })).toBeGreaterThan(2 ** 31)
   })
   it('refuses data that shrank suspiciously', () => {
-    const make = (n: number) => ({ event: { acronym: '', title: '', days: [] }, updated: '', talks: Array.from({ length: n }, (_, i) => talk(i + 1)) })
+    const make = (n: number) => ({
+      event: { acronym: '', title: '', days: [] },
+      updated: '',
+      talks: Array.from({ length: n }, (_, i) => talk(i + 1)),
+    })
     expect(() => check(make(10), null)).toThrow()
     expect(() => check(make(60), make(100))).toThrow()
     expect(() => check(make(99), make(100))).not.toThrow()

@@ -20,7 +20,11 @@ export const normalise = (ids: Iterable<number>): number[] =>
 
 export const cleanName = (name: string): string =>
   // Drop control and bidi-override characters: names arrive from strangers' links.
-  name.replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, MAX_NAME)
+  name
+    .replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, MAX_NAME)
 
 export function encodeIds(ids: Iterable<number>): string {
   let bytes = ''

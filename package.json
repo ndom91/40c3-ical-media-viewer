@@ -13,10 +13,12 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc",
-    "data": "node scripts/update-data.ts"
+    "data": "node scripts/update-data.ts",
+    "format": "prettier --write ."
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "prettier": "^3.10.3",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"

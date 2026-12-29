@@ -53,7 +53,10 @@ export function plain(text: string): string {
     .replace(/\s+/g, ' ')
     .trim()
   if (flat.length <= ABOUT) return flat
-  return `${flat.slice(0, ABOUT).replace(/\s\S*$/, '').replace(/[,.;:]+$/, '')} …`
+  return `${flat
+    .slice(0, ABOUT)
+    .replace(/\s\S*$/, '')
+    .replace(/[,.;:]+$/, '')} …`
 }
 
 /**
@@ -76,7 +79,8 @@ export function merge(schedule: Schedule, media: Media, replays: Set<string>): O
   // shows as soon as one of their talks is up.
   const recorded = new Set(conference.rooms.filter((r) => r.stream_id).map((r) => r.name))
   for (const day of conference.days)
-    for (const [room, events] of Object.entries(day.rooms)) if (events.some((e) => recordings.has(e.guid))) recorded.add(room)
+    for (const [room, events] of Object.entries(day.rooms))
+      if (events.some((e) => recordings.has(e.guid))) recorded.add(room)
   const talks: Talk[] = []
   const done = new Set<string>()
 
@@ -100,7 +104,10 @@ export function merge(schedule: Schedule, media: Media, replays: Set<string>): O
           day: day.index,
           room,
           track: e.track ?? '',
-          by: (e.persons ?? []).map((p) => p.public_name || p.name).filter(Boolean).join(', '),
+          by: (e.persons ?? [])
+            .map((p) => p.public_name || p.name)
+            .filter(Boolean)
+            .join(', '),
           about: plain(e.abstract || e.description || ''),
           hub: https(e.url, `https://events.ccc.de/congress/2026/hub/en/event/${e.slug}/`),
           media: `https://media.ccc.de/v/${e.slug}`,
@@ -165,7 +172,10 @@ async function main() {
     get(MEDIA).then((r) => r.json() as Promise<Media>),
   ])
   // Replays are a bonus and disappear after the event, so a failure here is fine.
-  const page = await get(REPLAY).then((r) => r.text(), (error) => (console.warn(`No replays: ${error}`), ''))
+  const page = await get(REPLAY).then(
+    (r) => r.text(),
+    (error) => (console.warn(`No replays: ${error}`), ''),
+  )
   const replays = new Set([...page.matchAll(/relive\/([0-9a-f]{8}-[0-9a-f-]{27})/g)].map((m) => m[1]!))
 
   const next = merge(schedule, media, replays)
@@ -177,7 +187,10 @@ async function main() {
   await mkdir(dirname(OUT), { recursive: true })
   // One talk per line keeps the diffs readable.
   const lines = next.talks.map((t) => JSON.stringify(t)).join(',\n')
-  await writeFile(OUT, `{"event":${JSON.stringify(next.event)},\n"updated":"${new Date().toISOString()}",\n"talks":[\n${lines}\n]}\n`)
+  await writeFile(
+    OUT,
+    `{"event":${JSON.stringify(next.event)},\n"updated":"${new Date().toISOString()}",\n"talks":[\n${lines}\n]}\n`,
+  )
   console.log(`Wrote ${OUT}`)
 }
 

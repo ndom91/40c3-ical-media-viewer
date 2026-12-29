@@ -2,7 +2,8 @@ export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.g
 export const esc = (value: unknown) => String(value).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 export const calm = matchMedia('(prefers-reduced-motion: reduce)')
 /** A motion token from the stylesheet, in ms. */
-export const token = (name: string) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0
+export const token = (name: string) =>
+  parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0
 export const smooth = (): ScrollBehavior => (calm.matches ? 'auto' : 'smooth')
 export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
@@ -20,7 +21,8 @@ export function setNumber(el: HTMLElement, next: number): void {
   el.style.setProperty('--subtle-dir', next > Number(prev) ? '1' : '-1')
   el.replaceChildren()
   const same = prev.length === text.length
-  const span = (cls: string, content = '') => Object.assign(document.createElement('span'), { className: cls, textContent: content })
+  const span = (cls: string, content = '') =>
+    Object.assign(document.createElement('span'), { className: cls, textContent: content })
   for (const [i, digit] of [...text].entries()) {
     if (same && prev[i] === digit) {
       el.append(digit)

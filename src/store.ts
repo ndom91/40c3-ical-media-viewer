@@ -22,7 +22,14 @@ export const KEY = '40c3-watchlist'
 export const DEFAULT_NAME = 'My favorites'
 
 export const fresh = (): State => ({
-  lists: [], active: null, mine: null, seen: {}, tab: 'ready', sort: 'day', topic: '', opened: null,
+  lists: [],
+  active: null,
+  mine: null,
+  seen: {},
+  tab: 'ready',
+  sort: 'day',
+  topic: '',
+  opened: null,
 })
 
 /** Rebuilds state from storage, dropping anything malformed. */
