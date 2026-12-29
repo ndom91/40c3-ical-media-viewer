@@ -56,6 +56,16 @@ export function plain(text: string): string {
   return `${flat.slice(0, ABOUT).replace(/\s\S*$/, '').replace(/[,.;:]+$/, '')} …`
 }
 
+/**
+ * Share links store these ids, so they must never change. Official talks have a
+ * number that is also in their slug. Everything else (workshops, meetups) can
+ * reuse numbers, so those get one derived from their permanent guid instead.
+ */
+export function talkId(e: { id: number; guid: string; slug: string }): number {
+  const number = Number(/^40c3-(?:[a-z-]+-)?(\d+)-/.exec(e.slug)?.[1])
+  return number === e.id ? number : 2 ** 31 + (parseInt(e.guid.slice(0, 8), 16) % 2 ** 31)
+}
+
 const minutes = (hhmm = '0:0') => hhmm.split(':').reduce((sum, part) => sum * 60 + Number(part), 0)
 const https = (url: string | undefined, fallback: string) => (url?.startsWith('https://') ? url : fallback)
 
@@ -64,15 +74,19 @@ export function merge(schedule: Schedule, media: Media, replays: Set<string>): O
   const recordings = new Map(media.events.map((e) => [e.guid, e]))
   const streamed = new Set(conference.rooms.filter((r) => r.stream_id).map((r) => r.name))
   const talks: Talk[] = []
+  const done = new Set<string>()
 
   for (const day of conference.days)
     for (const [room, events] of Object.entries(day.rooms))
       for (const e of events) {
         const start = Date.parse(e.date) / 1000
         const end = e.end ? Date.parse(e.end) / 1000 : start + minutes(e.duration) * 60
-        if (!Number.isInteger(e.id) || !Number.isFinite(start) || !Number.isFinite(end)) continue
+        if (!e.guid || !Number.isFinite(start) || !Number.isFinite(end)) continue
+        // An event booked in two rooms is listed twice.
+        if (done.has(e.guid)) continue
+        done.add(e.guid)
         const talk: Talk = {
-          id: e.id,
+          id: talkId(e),
           guid: e.guid,
           title: e.title.replace(/\s+/g, ' ').trim(),
           start,
@@ -111,7 +125,11 @@ export function check(next: Omit<Dataset, 'updated'>, prev: Dataset | null): voi
   const count = (d: { talks: Talk[] }) => ({ talks: d.talks.length, recs: d.talks.filter((t) => t.rec).length })
   const now = count(next)
   if (now.talks < 50) throw new Error(`Only ${now.talks} talks in the schedule`)
-  if (new Set(next.talks.map((t) => t.id)).size !== now.talks) throw new Error('Duplicate talk ids')
+  const ids = new Set<number>()
+  for (const t of next.talks) {
+    if (ids.has(t.id)) throw new Error(`Duplicate id ${t.id}: ${t.guid} ${t.hub}`)
+    ids.add(t.id)
+  }
   if (!prev) return
   const old = count(prev)
   if (now.talks < old.talks * 0.8) throw new Error(`Talks dropped from ${old.talks} to ${now.talks}`)
