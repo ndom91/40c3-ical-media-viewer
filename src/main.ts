@@ -37,7 +37,7 @@ const matching = (q: string) =>
 $('tabs').insertAdjacentHTML(
   'beforeend',
   Object.entries(TABS)
-    .map(([k, label]) => `<button data-k="${k}"><b class="t-subtle-number"></b>${label}</button>`)
+    .map(([k, label]) => `<button data-k="${k}"><b class="t-subtle-number"></b> ${label}</button>`)
     .join(''),
 )
 const pill = $('tabs').querySelector<HTMLElement>('.t-tabs-pill')!
@@ -71,7 +71,7 @@ function drawFrame() {
   renderPreview()
   $('switch').firstElementChild!.textContent = app.preview ? 'My lists' : (current()?.name ?? '')
   $('switch').hidden = !state.lists.length
-  $('share').hidden = !!app.preview
+  $('share').hidden = !!app.preview || !all.length
   const [count, hours] = $('sub').children as unknown as [HTMLElement, HTMLElement]
   count.textContent = `${up.length} of ${all.length} videos out`
   hours.hidden = !left
@@ -80,7 +80,7 @@ function drawFrame() {
   for (const tab of tabs) {
     const n = all.filter((t) => kind(t) === tab.dataset.k).length
     setNumber(tab.firstElementChild as HTMLElement, n)
-    tab.setAttribute('aria-label', `${TABS[tab.dataset.k as Tab]}: ${plural(n, 'talk')}`)
+    tab.setAttribute('aria-label', `${n} ${TABS[tab.dataset.k as Tab]}`)
     if (tab.dataset.k === state.tab && !q) tab.setAttribute('aria-current', 'page')
     else tab.removeAttribute('aria-current')
   }
@@ -134,7 +134,11 @@ function drawTalks() {
       groups.push([dayName(day), found.filter((t) => t.day === day && !never(t))])
     groups.push(['Not being recorded', found.filter(never)])
   }
-  const [title, text] = q ? ['No matches', 'Try fewer words, or the name of a speaker.'] : EMPTY[state.tab]
+  const [title, text] = q
+    ? ['No matches', 'Try fewer words, or the name of a speaker.']
+    : talks().length
+      ? EMPTY[state.tab]
+      : ['This list is empty', 'Tap its name above to update it from an .ics file.']
   const hint = !q && state.tab === 'replay' && found.length
   list.innerHTML =
     (hint ? '<p class="hint">Raw stream recordings to tide you over until the edited videos are out.</p>' : '') +
@@ -201,7 +205,10 @@ function setSeen(id: number, value: boolean) {
 function removeRow(el: HTMLElement) {
   if (!el.isConnected) return
   const section = el.closest('section')!
+  // Keyboard users continue at the next talk instead of the top of the page.
+  const next = el.contains(document.activeElement) && (el.nextElementSibling ?? el.previousElementSibling)
   el.remove()
+  if (next) next.querySelector<HTMLElement>('.tick')?.focus({ preventScroll: true })
   const ids = [...section.querySelectorAll('article')].map((a) => Number(a.dataset.id))
   if (!ids.length) return drawTalks()
   section.querySelector('small')!.textContent = summary(ids.flatMap((id) => app.byId.get(id) ?? []))
@@ -354,6 +361,7 @@ document.addEventListener('visibilitychange', () => {
     draw()
   }
   askFinished()
+  void refresh()
 })
 
 // ---- Start ----
@@ -364,17 +372,15 @@ function drawError() {
   $('retry').onclick = () => void start()
 }
 
-async function start() {
-  try {
-    const res = await fetch('/data/40c3.json')
-    if (!res.ok) throw new Error(String(res.status))
-    app.data = (await res.json()) as Dataset
-  } catch {
-    return drawError()
-  }
+let loaded = 0
+
+async function load() {
+  const res = await fetch('/data/40c3.json')
+  if (!res.ok) throw new Error(String(res.status))
+  app.data = (await res.json()) as Dataset
   app.byId = new Map(app.data.talks.map((t) => [t.id, t]))
-  const updated = new Date(app.data.updated)
-  const when = updated.toLocaleString('en-GB', {
+  loaded = Date.now()
+  const when = new Date(app.data.updated).toLocaleString('en-GB', {
     day: 'numeric',
     month: 'short',
     hour: '2-digit',
@@ -382,11 +388,36 @@ async function start() {
     timeZone: 'Europe/Berlin',
   })
   $('updated').textContent = `Videos updated ${when}.`
+}
+
+async function start() {
+  try {
+    await load()
+  } catch {
+    return drawError()
+  }
   const shared = openHash()
   draw()
   if (!shared) restoreVisit()
   askFinished()
 }
+
+/** An installed app can stay open for days, so look for new videos now and then. */
+async function refresh() {
+  if (!loaded || document.hidden || Date.now() - loaded < 15 * 60_000) return
+  const { updated } = app.data
+  const before = new Set(talks().flatMap((t) => (t.rec ? t.id : [])))
+  try {
+    await load()
+  } catch {
+    return // Offline: keep what we have and try again next time.
+  }
+  if (app.data.updated === updated) return
+  draw()
+  const fresh = talks().filter((t) => t.rec && !before.has(t.id)).length
+  if (fresh) toast(`${plural(fresh, 'new video')} on this list`)
+}
+setInterval(refresh, 15 * 60_000)
 
 setupLists(changeList)
 // Returning visitors get their layout at once, so nothing jumps when the talks arrive.
@@ -400,7 +431,10 @@ addEventListener('hashchange', () => openHash() && changeList())
 // Another tab changed something: pick it up.
 addEventListener('storage', (e) => {
   if (e.key !== KEY) return
-  app.state = revive(e.newValue)
+  // Take its lists and ticks, but keep showing what this tab was showing.
+  const { tab, sort, topic, active } = app.state
+  app.state = { ...revive(e.newValue), tab, sort, topic }
+  if (app.state.lists.some((l) => l.id === active)) app.state.active = active
   draw()
 })
 // iOS only applies :active styles while a touch listener exists.

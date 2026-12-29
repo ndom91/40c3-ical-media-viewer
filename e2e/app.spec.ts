@@ -66,12 +66,18 @@ test('imports a calendar, searches, and ticks off with undo', async ({ page }) =
   await expect(rows(page)).toHaveCount(13)
 })
 
-test('offers to share right after importing', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+test('offers to share right after importing', async ({ page }) => {
+  // Browsers guard the real clipboard and share sheet differently, so stand in for both.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'share', { value: undefined })
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (text: string) => void (document.body.dataset.copied = text) },
+    })
+  })
   await page.setInputFiles('#file', calendar([2580, 2590]))
   await page.getByRole('button', { name: 'Share list' }).click()
   await expect(message(page)).toHaveText('Link copied')
-  const link = await page.evaluate(() => navigator.clipboard.readText())
+  const link = (await page.locator('body').getAttribute('data-copied'))!
   expect(new URL(link).hash).toBe(shareHash({ name: 'My stars', talks: [2580, 2590] }))
 })
 
@@ -85,10 +91,10 @@ test('importing the same calendar again updates the list', async ({ page }) => {
 
 test('previews a shared list and saves it next to mine', async ({ page }) => {
   await page.setInputFiles('#file', calendar([2580, 2590]))
-  await page.getByRole('button', { name: 'Replays: 1 talk' }).click()
+  await page.getByRole('button', { name: '1 Replays' }).click()
   await page.evaluate((hash) => (location.hash = hash), shareHash({ name: 'Bob', talks: [2580, 3001] }))
   await expect(page.locator('#preview')).toContainText('Someone shared 2 talks with you. 1 is on your list too.')
-  await expect(page.getByRole('button', { name: 'To watch: 2 talks' })).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByRole('button', { name: '2 To watch' })).toHaveAttribute('aria-current', 'page')
   await page.getByRole('button', { name: 'Save list' }).click()
   await expect(page.locator('#switch')).toHaveText('Bob')
   expect(new URL(page.url()).hash).toBe('')
@@ -102,9 +108,38 @@ test('the nav stays put while switching tabs', async ({ page }) => {
   const place = () => page.locator('nav').boundingBox()
   const before = await place()
   expect(before!.y + before!.height).toBe(await page.evaluate(() => innerHeight))
-  for (const name of ['Replays: 1 talk', 'Pending: 1 talk', 'Watched: 0 talks', 'To watch: 13 talks']) {
+  for (const name of ['1 Replays', '1 Pending', '0 Watched', '13 To watch']) {
     await page.getByRole('button', { name, exact: true }).click()
     expect(await place()).toEqual(before)
   }
   expect(await page.evaluate(() => scrollY)).toBe(0)
+})
+
+test('picks up new videos when the app is reopened later', async ({ page }) => {
+  await page.setInputFiles('#file', calendar([2580, 2600]))
+  await expect(rows(page)).toHaveCount(1)
+  const later = { ...data, updated: '2026-12-29T18:00:00Z', talks: data.talks.map((t) => ({ ...t, rec })) }
+  await page.route('**/data/40c3.json', (route) => route.fulfill({ json: later }))
+  await page.evaluate(() => {
+    const now = Date.now
+    Date.now = () => now() + 3_600_000
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  await expect(message(page)).toHaveText('1 new video on this list')
+  await expect(rows(page)).toHaveCount(2)
+})
+
+test('an empty list says so and has nothing to share', async ({ page }) => {
+  await page.setInputFiles('#file', calendar([2580]))
+  await page.locator('#list .more').click()
+  await page.getByRole('button', { name: 'Remove from this list' }).click()
+  await expect(page.getByText('This list is empty')).toBeVisible()
+  await expect(page.locator('#share')).toBeHidden()
+})
+
+test('ticking by keyboard moves on to the next talk', async ({ page }) => {
+  await page.setInputFiles('#file', calendar(all))
+  await page.getByRole('button', { name: 'Watched: Lockpicking for cats' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('button', { name: 'Watched: Filler 0' })).toBeFocused()
 })
