@@ -72,7 +72,11 @@ const https = (url: string | undefined, fallback: string) => (url?.startsWith('h
 export function merge(schedule: Schedule, media: Media, replays: Set<string>): Omit<Dataset, 'updated'> {
   const { conference } = schedule.schedule
   const recordings = new Map(media.events.map((e) => [e.guid, e]))
-  const streamed = new Set(conference.rooms.filter((r) => r.stream_id).map((r) => r.name))
+  // Rooms with a stream get recorded. Some stages record without saying so, which
+  // shows as soon as one of their talks is up.
+  const recorded = new Set(conference.rooms.filter((r) => r.stream_id).map((r) => r.name))
+  for (const day of conference.days)
+    for (const [room, events] of Object.entries(day.rooms)) if (events.some((e) => recordings.has(e.guid))) recorded.add(room)
   const talks: Talk[] = []
   const done = new Set<string>()
 
@@ -82,6 +86,8 @@ export function merge(schedule: Schedule, media: Media, replays: Set<string>): O
         const start = Date.parse(e.date) / 1000
         const end = e.end ? Date.parse(e.end) / 1000 : start + minutes(e.duration) * 60
         if (!e.guid || !Number.isFinite(start) || !Number.isFinite(end)) continue
+        // Workshops, meetups and parties never get a video, so they stay out.
+        if (!recorded.has(room) && !recordings.has(e.guid)) continue
         // An event booked in two rooms is listed twice.
         if (done.has(e.guid)) continue
         done.add(e.guid)
@@ -105,7 +111,7 @@ export function merge(schedule: Schedule, media: Media, replays: Set<string>): O
           talk.rec = { url: talk.media }
           if (rec.length) talk.rec.min = Math.max(1, Math.floor(rec.length / 60))
         } else if (replays.has(e.guid)) talk.replay = `${REPLAY}/${e.guid}`
-        else if (e.do_not_record || !streamed.has(room)) talk.norec = true
+        else if (e.do_not_record) talk.norec = true
         talks.push(talk)
       }
 
