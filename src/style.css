@@ -276,18 +276,19 @@ h2::after,
   position: absolute;
   inset: auto 0 0;
   height: 12px;
+  --base: var(--hi);
   --tick: var(--hi);
   background:
-    linear-gradient(var(--tick), var(--tick)) 0 100%/100% 2px no-repeat,
+    linear-gradient(var(--base), var(--base)) 0 100%/100% 2px no-repeat,
     repeating-linear-gradient(90deg, var(--tick) 0 2px, transparent 2px 48px),
     repeating-linear-gradient(90deg, transparent 0 24px, var(--tick) 24px 26px, transparent 26px 48px) 0 100%/100% 6px
       no-repeat;
 }
 .ruler {
   z-index: 1;
+  --base: var(--acc);
   --tick: var(--bg);
   background-color: var(--acc);
-  border-bottom: 2px solid var(--acc);
   clip-path: inset(0 calc(100% - var(--read, 0) * 100%) 0 0);
 }
 h2 small {
