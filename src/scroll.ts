@@ -5,13 +5,16 @@ import { KEY, type Tab } from './store.ts'
 
 const SCROLL_KEY = `${KEY}-scroll`
 const list = $('list')
+const wide = matchMedia('(min-width: 760px)')
+/** Phones scroll the area above the nav, wider screens the page (see style.css). */
+export const scroller = () => (wide.matches ? document.documentElement : $('scroll'))
 let perTab: Partial<Record<Tab, number>> = {}
 
 /** The point where the header has just left the screen. */
-const listTop = () => Math.round(list.getBoundingClientRect().top + scrollY)
+const listTop = () => Math.round(list.getBoundingClientRect().top + scroller().scrollTop)
 
 export const forgetScroll = () => void (perTab = {})
-export const rememberTab = () => void (perTab[app.state.tab] = scrollY)
+export const rememberTab = () => void (perTab[app.state.tab] = scroller().scrollTop)
 
 /**
  * Call after drawing another tab. With the header on screen nothing moves. With
@@ -19,16 +22,17 @@ export const rememberTab = () => void (perTab[app.state.tab] = scrollY)
  */
 export function restoreTab(before: number): void {
   const top = listTop()
-  scrollTo(0, before < top ? before : Math.max(perTab[app.state.tab] ?? 0, top))
+  scroller().scrollTo(0, before < top ? before : Math.max(perTab[app.state.tab] ?? 0, top))
 }
 
 /** Scrolls back to the first talk after filtering, but never down to it. */
 export function toFirstTalk(): void {
-  scrollTo(0, Math.min(scrollY, listTop()))
+  scroller().scrollTo(0, Math.min(scroller().scrollTop, listTop()))
 }
 
 export function saveScroll(): void {
-  write(SCROLL_KEY, JSON.stringify({ tab: app.state.tab, list: app.state.active, y: scrollY, at: Date.now() }))
+  const { tab, active } = app.state
+  write(SCROLL_KEY, JSON.stringify({ tab, list: active, y: scroller().scrollTop, at: Date.now() }))
 }
 
 /** Picks up where the last visit ended, if that was today. */
@@ -36,7 +40,7 @@ export function restoreVisit(): void {
   try {
     const last = JSON.parse(read(SCROLL_KEY) ?? 'null')
     if (last?.tab === app.state.tab && last.list === app.state.active && Date.now() - last.at < 6 * 3_600_000)
-      requestAnimationFrame(() => scrollTo(0, last.y))
+      requestAnimationFrame(() => scroller().scrollTo(0, last.y))
   } catch {
     // Not worth more than starting at the top.
   }
@@ -59,5 +63,6 @@ export function fillRulers(): void {
     for (const { heading, read } of days) heading.style.setProperty('--read', Math.min(1, Math.max(0, read)).toFixed(4))
   })
 }
-addEventListener('scroll', fillRulers, { passive: true })
+// Capturing catches both the page and #scroll.
+addEventListener('scroll', fillRulers, { capture: true, passive: true })
 addEventListener('resize', fillRulers)

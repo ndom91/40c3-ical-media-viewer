@@ -3,7 +3,16 @@ import { app, current, isSeen, kind, mine, save, talks } from './app.ts'
 import { $, esc, plural, setNumber, smooth, toast } from './dom.ts'
 import { openHash, pickFile, renderPreview, setupLists } from './lists.ts'
 import { arrive, leave, stay } from './rows.ts'
-import { fillRulers, forgetScroll, rememberTab, restoreTab, restoreVisit, saveScroll, toFirstTalk } from './scroll.ts'
+import {
+  fillRulers,
+  forgetScroll,
+  rememberTab,
+  restoreTab,
+  restoreVisit,
+  saveScroll,
+  scroller,
+  toFirstTalk,
+} from './scroll.ts'
 import { KEY, revive, type Tab } from './store.ts'
 import { TABS, color, dayName, length, row, summary, topic } from './view.ts'
 import type { Dataset, Talk } from './types.ts'
@@ -158,14 +167,14 @@ function enter(direction: number) {
   void list.offsetWidth
   list.classList.add('enter')
 }
-list.onanimationend = (e) => e.target === list && list.classList.remove('enter')
+list.addEventListener('animationend', (e) => e.target === list && list.classList.remove('enter'))
 
 function changeList() {
   search.value = ''
   search.parentElement!.classList.remove('has')
   forgetScroll()
   draw()
-  scrollTo(0, 0)
+  scroller().scrollTo(0, 0)
   enter(0)
 }
 
@@ -261,7 +270,7 @@ $('tabs').onclick = (e) => {
   const from = tabs.findIndex((b) => b.dataset.k === state.tab)
   const same = button.dataset.k === state.tab && !searching
   toast()
-  const before = scrollY
+  const before = scroller().scrollTop
   if (!searching) rememberTab()
   state.tab = button.dataset.k as Tab
   state.topic = ''
@@ -269,7 +278,7 @@ $('tabs').onclick = (e) => {
   search.parentElement!.classList.remove('has')
   save()
   draw()
-  if (same) return scrollTo({ top: 0, behavior: smooth() })
+  if (same) return scroller().scrollTo({ top: 0, behavior: smooth() })
   restoreTab(before)
   enter(Math.sign(tabs.indexOf(button) - from))
 }
@@ -299,11 +308,12 @@ function searched() {
   draw()
 }
 search.oninput = searched
-search.onkeydown = (e) => e.key === 'Enter' && search.blur()
+// addEventListener, not onkeydown: there, returning false would swallow the key.
+search.addEventListener('keydown', (e) => e.key === 'Enter' && search.blur())
 search.onfocus = () => {
   // Phones: bring the box to the top so results show above the keyboard.
   if (innerWidth < 760)
-    setTimeout(() => scrollTo({ top: search.getBoundingClientRect().top + scrollY - 8, behavior: smooth() }), 60)
+    setTimeout(() => scroller().scrollBy({ top: search.getBoundingClientRect().top - 8, behavior: smooth() }), 60)
 }
 $('clr').onclick = () => {
   search.value = ''

@@ -608,7 +608,7 @@ button:active > .t-press {
   }
 }
 footer {
-  padding-block: 32px calc(var(--nav) + var(--sb) + 32px);
+  padding-block: 32px;
   font-size: 13px;
   color: var(--dim);
 }
@@ -619,8 +619,8 @@ footer a {
   color: inherit;
 }
 nav {
-  position: fixed;
-  inset: auto 0 0;
+  flex: none;
+  position: relative;
   z-index: 4;
   background: var(--bg);
   border-top: 2px solid var(--hi);
@@ -786,7 +786,6 @@ nav [aria-current] {
     color: var(--bg);
   }
   nav {
-    position: static;
     border: 0;
     padding: 0;
     margin-top: 20px;
@@ -831,18 +830,61 @@ nav [aria-current] {
 body:not([data-view='list']) .has-list {
   display: none;
 }
+/*
+ * Phones: the page itself never scrolls, only #scroll above the nav does.
+ * Browsers slide their address bar when a page scrolls, which made a nav pinned
+ * to the page jump and shrink. Here it is an ordinary row below the scroller.
+ * Wider screens drop the wrapper and scroll the page as usual.
+ */
 body {
-  min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+#scroll {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden auto;
+}
+#scroll > * {
+  flex-shrink: 0;
 }
 main {
-  flex: 1;
+  flex-grow: 1;
   width: 100%;
 }
 /* Always tall enough to scroll the header away, so short tabs don't make the page jump. */
 [data-view='list'] main {
-  min-height: calc(100lvh - var(--nav) - var(--sb));
+  min-height: 100%;
+}
+@media (min-width: 760px) {
+  body {
+    height: auto;
+    min-height: 100dvh;
+    overflow: clip visible;
+  }
+  #scroll {
+    display: contents;
+  }
+  nav {
+    order: 1;
+  }
+  #chips {
+    order: 2;
+  }
+  main {
+    order: 3;
+  }
+  footer {
+    order: 4;
+  }
+  [data-view='list'] main {
+    min-height: 100vh;
+  }
 }
 header,
 footer {

@@ -30,63 +30,66 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body data-view="loading">
-    <header class="band">
-      <div class="brand">
-        <svg viewBox="146 116 732 873" aria-hidden="true">
-          <path id="cube" fill="currentColor" fill-rule="evenodd" />
-        </svg>
-        <div>
-          <h1 aria-label="40C3 Watchlist">Watch_list</h1>
-          <p id="sub" class="has-list">
-            <span></span><span>, <b class="t-subtle-number"></b> h to watch</span>
-          </p>
+    <div id="scroll">
+      <header class="band">
+        <div class="brand">
+          <svg viewBox="146 116 732 873" aria-hidden="true">
+            <path id="cube" fill="currentColor" fill-rule="evenodd" />
+          </svg>
+          <div>
+            <h1 aria-label="40C3 Watchlist">Watch_list</h1>
+            <p id="sub" class="has-list">
+              <span></span><span>, <b class="t-subtle-number"></b> h to watch</span>
+            </p>
+          </div>
         </div>
-      </div>
-      <div class="listbar has-list">
-        <button id="switch" class="btn t-press" aria-haspopup="dialog">
-          <span></span><svg class="caret" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5L8 10.5L13 5.5" /></svg>
-        </button>
-        <button id="share" class="btn t-press">Share</button>
-      </div>
-      <div id="preview" class="preview" hidden></div>
-      <div class="tools has-list">
-        <div class="find">
-          <input
-            id="q"
-            type="search"
-            enterkeyhint="search"
-            autocomplete="off"
-            placeholder="Search this list"
-            aria-label="Search this list"
-          />
-          <button id="clr" aria-label="Clear search" tabindex="-1">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2L14 14M14 2L2 14" /></svg>
+        <div class="listbar has-list">
+          <button id="switch" class="btn t-press" aria-haspopup="dialog">
+            <span></span
+            ><svg class="caret" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5L8 10.5L13 5.5" /></svg>
           </button>
+          <button id="share" class="btn t-press">Share</button>
         </div>
-        <select id="sort" aria-label="Sort">
-          <option value="day">By day</option>
-          <option value="short">Shortest</option>
-        </select>
-      </div>
-    </header>
+        <div id="preview" class="preview" hidden></div>
+        <div class="tools has-list">
+          <div class="find">
+            <input
+              id="q"
+              type="search"
+              enterkeyhint="search"
+              autocomplete="off"
+              placeholder="Search this list"
+              aria-label="Search this list"
+            />
+            <button id="clr" aria-label="Clear search" tabindex="-1">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2L14 14M14 2L2 14" /></svg>
+            </button>
+          </div>
+          <select id="sort" aria-label="Sort">
+            <option value="day">By day</option>
+            <option value="short">Shortest</option>
+          </select>
+        </div>
+      </header>
+      <div id="chips" class="has-list"><div class="band" role="group" aria-label="Topic"></div></div>
+      <main id="list" class="band"></main>
+      <footer class="band">
+        <p id="updated"></p>
+        <p>Your calendar file is read on this device and never uploaded. Lists and ticks are stored in this browser.</p>
+        <p>
+          Unofficial fan project. Recordings by
+          <a href="https://media.ccc.de/c/40c3" target="_blank" rel="noopener">media.ccc.de</a>, look from the
+          <a href="https://events.ccc.de/congress/2026/infos/styleguide/" target="_blank" rel="noopener"
+            >40C3 style guide</a
+          >
+          (CC0).
+          <a href="https://github.com/ndom91/40c3-ical-media-viewer" target="_blank" rel="noopener">Source</a>
+        </p>
+      </footer>
+    </div>
     <nav class="has-list" aria-label="Views">
       <div id="tabs"><span class="t-tabs-pill" aria-hidden="true"></span></div>
     </nav>
-    <div id="chips" class="has-list"><div class="band" role="group" aria-label="Topic"></div></div>
-    <main id="list" class="band"></main>
-    <footer class="band">
-      <p id="updated"></p>
-      <p>Your calendar file is read on this device and never uploaded. Lists and ticks are stored in this browser.</p>
-      <p>
-        Unofficial fan project. Recordings by
-        <a href="https://media.ccc.de/c/40c3" target="_blank" rel="noopener">media.ccc.de</a>, look from the
-        <a href="https://events.ccc.de/congress/2026/infos/styleguide/" target="_blank" rel="noopener"
-          >40C3 style guide</a
-        >
-        (CC0).
-        <a href="https://github.com/ndom91/40c3-ical-media-viewer" target="_blank" rel="noopener">Source</a>
-      </p>
-    </footer>
     <dialog id="sheet" aria-labelledby="sheet-title"><div class="sheet"></div></dialog>
     <input id="file" type="file" accept=".ics,text/calendar" hidden aria-label="Calendar file" />
     <div id="toast" class="t-toast"><span role="status"></span><button id="undo" tabindex="-1">Undo</button></div>
