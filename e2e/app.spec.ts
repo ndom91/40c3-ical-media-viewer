@@ -101,6 +101,7 @@ test('the nav stays put while switching tabs', async ({ page }) => {
   await page.locator('#scroll').evaluate((el) => el.scrollTo(0, 900))
   const place = () => page.locator('nav').boundingBox()
   const before = await place()
+  expect(before!.y + before!.height).toBe(await page.evaluate(() => innerHeight))
   for (const name of ['Replays: 1 talk', 'Pending: 1 talk', 'Watched: 0 talks', 'To watch: 13 talks']) {
     await page.getByRole('button', { name, exact: true }).click()
     expect(await place()).toEqual(before)
