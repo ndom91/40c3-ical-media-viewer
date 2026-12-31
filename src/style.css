@@ -385,14 +385,13 @@ h3 {
   font-weight: 700;
   overflow-wrap: break-word;
 }
-h3 a {
-  color: inherit;
-  display: block;
-  text-decoration: underline 2px var(--line);
-  text-underline-offset: 4px;
+.t-row h3,
+.by {
+  cursor: pointer;
 }
 .by {
-  margin: 6px 0 0;
+  margin: 0;
+  padding-top: 6px;
   font-size: 14px;
   color: var(--dim);
 }
@@ -471,7 +470,8 @@ button:active > .t-press {
   color: var(--dim);
 }
 @media (hover: hover) and (pointer: fine) {
-  .more:hover {
+  .more:hover,
+  .t-row-inner:has(> h3:hover, > .by:hover) .more {
     color: var(--ink);
   }
 }
@@ -817,9 +817,6 @@ nav [aria-current] {
   }
   h3 {
     font-size: 18px;
-  }
-  h3 a:hover {
-    text-decoration-color: var(--acc);
   }
   .btn:hover {
     background: var(--ink);

@@ -261,12 +261,12 @@ list.onclick = (e) => {
     }
     return
   }
-  const more = el.closest('.more')
-  if (more) {
+  // The title and speakers open the details too, unless you were selecting their text.
+  if (el.closest('.more') || (el.closest('h3, .by') && getSelection()?.type !== 'Range')) {
     const open = !opened.has(id)
     if (open) opened.add(id)
     else opened.delete(id)
-    more.setAttribute('aria-expanded', String(open))
+    item.querySelector('.more')!.setAttribute('aria-expanded', String(open))
     const panel = item.querySelector<HTMLElement>('.t-acc-panel')!
     panel.dataset.open = String(open)
     panel.inert = !open

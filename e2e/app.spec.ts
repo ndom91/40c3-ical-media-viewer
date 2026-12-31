@@ -193,10 +193,22 @@ test('the buttons fill the row on phones', async ({ page }) => {
 test('the arrow beside the title opens the details on phones', async ({ page }) => {
   await page.setInputFiles('#file', calendar([2580]))
   const arrow = page.getByRole('button', { name: 'About: ' })
-  const [title, box] = [(await page.locator('#list h3 a').boundingBox())!, (await arrow.boundingBox())!]
-  expect(box.x).toBeGreaterThanOrEqual(title.x + title.width - 13)
+  const box = (await arrow.boundingBox())!
   expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
   await arrow.click()
   await expect(arrow).toHaveAttribute('aria-expanded', 'true')
   await expect(page.getByText('About it')).toBeVisible()
+})
+
+test('the title toggles the details and only Watch leaves the page', async ({ page }) => {
+  await page.setInputFiles('#file', calendar([2580]))
+  const arrow = page.getByRole('button', { name: 'About: ' })
+  const title = page.locator('#list h3')
+  await title.click()
+  await expect(arrow).toHaveAttribute('aria-expanded', 'true')
+  await title.click()
+  await expect(arrow).toHaveAttribute('aria-expanded', 'false')
+  await page.locator('#list .by').click()
+  await expect(arrow).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.locator(`#list a[href="${rec.url}"]`)).toHaveCount(1)
 })
