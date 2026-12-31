@@ -165,3 +165,26 @@ test('empty tabs fit the screen and the way back keeps your place', async ({ pag
   await page.getByRole('button', { name: '13 To watch' }).click()
   await expect.poll(() => scroll.evaluate((el) => Math.round(el.scrollTop))).toBe(600)
 })
+
+test('the buttons fill the row on phones', async ({ page }) => {
+  await page.setInputFiles('#file', calendar(all))
+  for (const width of [320, 360, 412]) {
+    await page.setViewportSize({ width, height: 800 })
+    const [bar, first, last] = await page
+      .locator('#list .act')
+      .first()
+      .evaluate((el) =>
+        [el, el.firstElementChild!, el.lastElementChild!].map((e) => e.getBoundingClientRect().toJSON()),
+      )
+    expect(first.left).toBeCloseTo(bar.left, 0)
+    expect(last.right).toBeCloseTo(bar.right, 0)
+    for (const tab of ['ready', 'replay', 'wait']) {
+      await page.locator(`[data-k=${tab}]`).click()
+      const cramped = await page
+        .locator('#list .act > *')
+        .evaluateAll((all) => all.filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent))
+      expect(cramped).toEqual([])
+    }
+    await page.locator('[data-k=ready]').click()
+  }
+})

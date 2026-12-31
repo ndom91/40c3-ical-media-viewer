@@ -1276,3 +1276,29 @@ body.drop::after {
     grid-row: 3;
   }
 }
+
+/* Phones: one bar across the row, in the same three columns for every talk. */
+@media (max-width: 759px) {
+  .t-row-inner > .act {
+    display: grid;
+    grid-template-columns: minmax(auto, 1fr) minmax(auto, 1.25fr) minmax(auto, 1.45fr);
+    gap: 0;
+  }
+  .t-row-inner > .act > * {
+    justify-content: center;
+    margin: 0;
+  }
+  .t-row-inner > .act > * + * {
+    margin-left: -2px;
+  }
+  .t-row-inner .more,
+  .t-row-inner > .act > .tick,
+  .t-row-inner .state {
+    border: 2px solid var(--line);
+  }
+}
+@media (max-width: 359px) {
+  .t-row-inner > .act > * {
+    padding: 0 4px;
+  }
+}

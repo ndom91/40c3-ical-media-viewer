@@ -52,6 +52,6 @@ After the congress, once a day is enough for the Action. GitHub pauses it after 
 
 ## Thanks
 
-To everyone behind [c3voc](https://c3voc.de/) and [media.ccc.de](https://media.ccc.de/), who record and publish all of this. The look, cube and citizen come from the [40C3 style guide](https://events.ccc.de/congress/2026/infos/styleguide/) (CC0), the motion from [transitions.dev](https://transitions.dev), and the fonts are [Jersey 10](public/fonts/LICENSE-Jersey10.txt) and [Hack](public/fonts/LICENSE-Hack.txt).
+To everyone behind [c3voc](https://c3voc.de/) and [media.ccc.de](https://media.ccc.de/), who record and publish all of this. The look, cube and citizen come from the [40C3 style guide](https://events.ccc.de/congress/2026/infos/styleguide/) (CC0), and the fonts are [Jersey 10](public/fonts/LICENSE-Jersey10.txt) and [Hack](public/fonts/LICENSE-Hack.txt).
 
 This is an unofficial fan project. The code is [MIT licensed](LICENSE).

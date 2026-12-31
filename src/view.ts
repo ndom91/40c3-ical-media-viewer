@@ -44,7 +44,7 @@ function mainAction(t: Talk): string {
   if (t.replay) return out(t.replay, `${PLAY}Replay`, 'btn go t-press')
   if (t.norec) return out(t.hub, 'Event page', 'btn t-press')
   const now = Date.now() / 1000
-  if (now > t.end) return out(t.media, 'Check for video', 'btn t-press')
+  if (now > t.end) return out(t.media, 'Find video', 'btn t-press')
   return `<span class="state">${now < t.start ? `Starts ${time(t.start)}` : 'On now'}</span>`
 }
 
