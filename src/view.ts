@@ -40,7 +40,7 @@ const out = (url: string, content: string, cls = '') =>
   `<a${cls && ` class="${cls}"`} href="${esc(url)}" target="_blank" rel="noopener">${content}</a>`
 
 function mainAction(t: Talk): string {
-  if (t.rec) return out(t.rec.url, `${PLAY}Watch${t.rec.min ? ` <span>${t.rec.min} min</span>` : ''}`, 'btn go t-press')
+  if (t.rec) return out(t.rec.url, `${PLAY}Watch${t.rec.min ? ` <span>${t.rec.min}m</span>` : ''}`, 'btn go t-press')
   if (t.replay) return out(t.replay, `${PLAY}Replay`, 'btn go t-press')
   if (t.norec) return out(t.hub, 'Event page', 'btn t-press')
   const now = Date.now() / 1000
@@ -69,7 +69,7 @@ export function row(t: Talk, open: boolean): string {
   return `<article class="t-row" data-state="open" data-id="${t.id}"><div class="t-row-clip"><div class="t-row-inner">
 <h3>${url ? out(url, esc(t.title)) : esc(t.title)}</h3>
 <p class="by"><span class="tp" style="--c:${color(topic(t))}">${esc(topic(t))}</span>${t.by ? ` · ${esc(t.by)}` : ''}${shared ? ' · <span class="both">on your list</span>' : ''}</p>
-<div class="act">${mainAction(t)}<button class="more t-press" aria-expanded="${open}">About<span class="t-acc-chevron"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5L8 10.5L13 5.5"/></svg></span></button><button class="tick t-press t-press--icon" aria-pressed="${isSeen(t)}" aria-label="Watched: ${esc(t.title)}"><i><svg viewBox="0 0 10.17 10.17" aria-hidden="true"><path d="M1 5.52L3.92 9.17L9.17 1"/></svg></i></button></div>
+<div class="act"><button class="more t-press" aria-expanded="${open}">About<span class="t-acc-chevron"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5L8 10.5L13 5.5"/></svg></span></button><button class="tick t-press" aria-pressed="${isSeen(t)}" aria-label="Watched: ${esc(t.title)}"><i><svg viewBox="0 0 10.17 10.17" aria-hidden="true"><path d="M1 5.52L3.92 9.17L9.17 1"/></svg></i>Watched</button>${mainAction(t)}</div>
 <div class="t-acc-panel" data-open="${open}"${open ? '' : ' inert'}><div class="t-acc-panel-inner"><div class="about">${t.about ? `<p>${esc(t.about)}</p>` : ''}<p class="f">Day ${t.day}, ${time(t.start)} · ${esc(t.room)}</p><div class="links">${links.join('')}</div></div></div></div>
 </div></div></article>`
 }

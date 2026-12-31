@@ -153,7 +153,7 @@ async function get(url: string): Promise<Response> {
   for (let attempt = 1; ; attempt++) {
     try {
       const res = await fetch(url, {
-        headers: { 'user-agent': '40c3-ical-media-viewer (+https://github.com/ndom91/40c3-ical-media-viewer)' },
+        headers: { 'user-agent': '40c3-ics-to-playlist (+https://github.com/ndom91/40c3-ics-to-playlist)' },
         signal: AbortSignal.timeout(60_000),
       })
       if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`)

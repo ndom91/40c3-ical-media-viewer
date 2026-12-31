@@ -1,10 +1,10 @@
 <p align="center">
-  <a href="https://40c3-ical-media-viewer.vercel.app/"><img src="public/og.png" alt="40C3 Watch_list" width="640"></a>
+  <a href="https://40c3-ics-to-playlist.vercel.app/"><img src="public/og.png" alt="40C3 Watch_list" width="640"></a>
 </p>
 
 You starred 80 talks at 40C3 and made it to six. This turns the rest into a watchlist.
 
-**[Open the app →](https://40c3-ical-media-viewer.vercel.app/)**
+**[Open the app →](https://40c3-ics-to-playlist.vercel.app/)**
 
 ## How it works
 

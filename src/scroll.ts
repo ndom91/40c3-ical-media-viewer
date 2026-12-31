@@ -9,20 +9,29 @@ const wide = matchMedia('(min-width: 760px)')
 /** Phones scroll the area above the nav, wider screens the page (see style.css). */
 export const scroller = () => (wide.matches ? document.documentElement : $('scroll'))
 let perTab: Partial<Record<Tab, number>> = {}
+/** Whether the tab we left was too short to scroll its header away. */
+let short = false
 
 /** The point where the header has just left the screen. */
 const listTop = () => Math.round(list.getBoundingClientRect().top + scroller().scrollTop)
 
 export const forgetScroll = () => void (perTab = {})
-export const rememberTab = () => void (perTab[app.state.tab] = scroller().scrollTop)
+export function rememberTab(): void {
+  const { scrollTop, scrollHeight, clientHeight } = scroller()
+  perTab[app.state.tab] = scrollTop
+  short = scrollHeight - clientHeight < listTop()
+}
 
 /**
  * Call after drawing another tab. With the header on screen nothing moves. With
- * it scrolled away it stays away, and the tab opens where it was left.
+ * it scrolled away it stays away, and the tab opens where it was left. Coming
+ * from a short tab, where the header always shows, also opens where it was left.
  */
 export function restoreTab(before: number): void {
   const top = listTop()
-  scroller().scrollTo(0, before < top ? before : Math.max(perTab[app.state.tab] ?? 0, top))
+  const left = perTab[app.state.tab]
+  if (short && left !== undefined) return scroller().scrollTo(0, left)
+  scroller().scrollTo(0, before < top ? before : Math.max(left ?? 0, top))
 }
 
 /** Scrolls back to the first talk after filtering, but never down to it. */

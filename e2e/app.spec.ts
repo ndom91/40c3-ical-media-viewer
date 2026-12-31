@@ -153,3 +153,15 @@ test('Share and Sort line up as one column', async ({ page }) => {
     for (const side of ['x', 'width', 'height'] as const) expect(sort![side]).toBeCloseTo(share![side], 1)
   }
 })
+
+test('empty tabs fit the screen and the way back keeps your place', async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 785 })
+  await page.setInputFiles('#file', calendar(all))
+  const scroll = page.locator('#scroll')
+  await scroll.evaluate((el) => (el.scrollTop = 600))
+  await page.getByRole('button', { name: '0 Watched' }).click()
+  await expect(page.getByText('Nothing watched yet')).toBeVisible()
+  expect(await scroll.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(0)
+  await page.getByRole('button', { name: '13 To watch' }).click()
+  await expect.poll(() => scroll.evaluate((el) => Math.round(el.scrollTop))).toBe(600)
+})

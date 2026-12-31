@@ -118,7 +118,7 @@ const EMPTY: Record<Tab, [string, string]> = {
   ready: ['All caught up', 'You’ve watched every video that’s out so far.'],
   replay: ['No replays', 'Raw stream recordings show up here until the edited video is out.'],
   wait: ['Nothing pending', 'You’re not waiting for any more videos on this list.'],
-  seen: ['Nothing watched yet', 'Tick the box beside a talk and it moves here.'],
+  seen: ['Nothing watched yet', 'Tick “Watched” on a talk and it moves here.'],
 }
 
 function drawTalks() {

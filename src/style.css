@@ -212,6 +212,11 @@ input::-webkit-search-cancel-button {
   padding: 0 48px 0 12px;
   appearance: none;
 }
+/* No clear button to make room for yet. */
+.tools input:placeholder-shown {
+  padding-right: 8px;
+  text-overflow: ellipsis;
+}
 .tools input::placeholder {
   color: var(--dim);
   opacity: 1;
@@ -459,6 +464,7 @@ button:active > .t-press {
 }
 .more {
   min-height: 44px;
+  margin: 0 auto 0 -8px;
   padding: 0 8px;
   white-space: nowrap;
   font-size: 14px;
@@ -489,17 +495,28 @@ button:active > .t-press {
 .more[aria-expanded='true'] .t-acc-chevron {
   transform: scaleY(-1);
 }
+/* Joined to the button after it, sharing one border. */
 .tick {
-  width: 48px;
-  height: 44px;
-  margin: 0 -9px 0 auto;
-  flex: none;
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--acc);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.tick + .btn {
+  justify-content: center;
+  margin-left: -8px;
+}
+.tick:has(+ .btn:not(.go)) {
+  border-color: var(--ink);
 }
 .tick i {
-  width: 30px;
-  height: 30px;
+  flex: none;
+  width: 18px;
+  height: 18px;
   border: 2px solid var(--ink);
   display: grid;
   place-items: center;
@@ -512,8 +529,8 @@ button:active > .t-press {
   border-color: var(--acc);
 }
 .tick svg {
-  width: 15px;
-  height: 15px;
+  width: 10px;
+  height: 10px;
   fill: none;
   stroke: var(--B);
   stroke-width: 2.2;
@@ -574,7 +591,7 @@ button:active > .t-press {
   text-underline-offset: 4px;
 }
 .empty {
-  padding-block: 44px;
+  padding-block: 24px;
   text-align: center;
   color: var(--dim);
 }
@@ -777,8 +794,10 @@ nav [aria-current] {
   .act {
     gap: 2px;
   }
-  .btn {
-    padding: 0 9px;
+  .btn,
+  .tick {
+    gap: 6px;
+    padding: 0 8px;
   }
   .more {
     padding: 0 5px;
@@ -877,9 +896,10 @@ main {
   flex-grow: 1;
   width: 100%;
 }
-/* Always tall enough to scroll the header away, so short tabs don't make the page jump. */
-[data-view='list'] main {
-  min-height: 100%;
+/* Empty tabs fill the space that is left, with the footer still in view. */
+main:has(> .empty) {
+  display: grid;
+  align-content: center;
 }
 @media (min-width: 760px) {
   body {
@@ -901,9 +921,6 @@ main {
   }
   footer {
     order: 4;
-  }
-  [data-view='list'] main {
-    min-height: 100vh;
   }
 }
 header,
@@ -1213,6 +1230,13 @@ body.drop::after {
   .t-row-inner > .act {
     grid-area: 1 / 2 / span 2;
     margin-top: 0;
+  }
+  .more {
+    margin-right: 6px;
+  }
+  .tick + .btn,
+  .tick + .state {
+    min-width: 136px;
   }
   .t-acc-panel {
     grid-column: 1 / -1;
