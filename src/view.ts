@@ -69,7 +69,7 @@ export function row(t: Talk, open: boolean): string {
   return `<article class="t-row" data-state="open" data-id="${t.id}"><div class="t-row-clip"><div class="t-row-inner">
 <h3>${url ? out(url, esc(t.title)) : esc(t.title)}</h3>
 <p class="by"><span class="tp" style="--c:${color(topic(t))}">${esc(topic(t))}</span>${t.by ? ` · ${esc(t.by)}` : ''}${shared ? ' · <span class="both">on your list</span>' : ''}</p>
-<div class="act"><button class="more t-press" aria-expanded="${open}">About<span class="t-acc-chevron"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5L8 10.5L13 5.5"/></svg></span></button><button class="tick t-press" aria-pressed="${isSeen(t)}" aria-label="Watched: ${esc(t.title)}"><i><svg viewBox="0 0 10.17 10.17" aria-hidden="true"><path d="M1 5.52L3.92 9.17L9.17 1"/></svg></i>Watched</button>${mainAction(t)}</div>
+<div class="act"><button class="more t-press" aria-expanded="${open}" aria-label="About: ${esc(t.title)}">About<span class="t-acc-chevron"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5L8 10.5L13 5.5"/></svg></span></button><button class="tick t-press" aria-pressed="${isSeen(t)}" aria-label="Watched: ${esc(t.title)}"><i><svg viewBox="0 0 10.17 10.17" aria-hidden="true"><path d="M1 5.52L3.92 9.17L9.17 1"/></svg></i>Watched</button>${mainAction(t)}</div>
 <div class="t-acc-panel" data-open="${open}"${open ? '' : ' inert'}><div class="t-acc-panel-inner"><div class="about">${t.about ? `<p>${esc(t.about)}</p>` : ''}<p class="f">Day ${t.day}, ${time(t.start)} · ${esc(t.room)}</p><div class="links">${links.join('')}</div></div></div></div>
 </div></div></article>`
 }

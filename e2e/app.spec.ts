@@ -174,10 +174,11 @@ test('the buttons fill the row on phones', async ({ page }) => {
       .locator('#list .act')
       .first()
       .evaluate((el) =>
-        [el, el.firstElementChild!, el.lastElementChild!].map((e) => e.getBoundingClientRect().toJSON()),
+        [el, el.querySelector('.tick')!, el.lastElementChild!].map((e) => e.getBoundingClientRect().toJSON()),
       )
     expect(first.left).toBeCloseTo(bar.left, 0)
     expect(last.right).toBeCloseTo(bar.right, 0)
+    expect(Math.abs(first.width - last.width)).toBeLessThanOrEqual(3)
     for (const tab of ['ready', 'replay', 'wait']) {
       await page.locator(`[data-k=${tab}]`).click()
       const cramped = await page
@@ -187,4 +188,15 @@ test('the buttons fill the row on phones', async ({ page }) => {
     }
     await page.locator('[data-k=ready]').click()
   }
+})
+
+test('the arrow beside the title opens the details on phones', async ({ page }) => {
+  await page.setInputFiles('#file', calendar([2580]))
+  const arrow = page.getByRole('button', { name: 'About: ' })
+  const [title, box] = [(await page.locator('#list h3 a').boundingBox())!, (await arrow.boundingBox())!]
+  expect(box.x).toBeGreaterThanOrEqual(title.x + title.width - 13)
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
+  await arrow.click()
+  await expect(arrow).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.getByText('About it')).toBeVisible()
 })

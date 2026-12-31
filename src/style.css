@@ -1277,28 +1277,43 @@ body.drop::after {
   }
 }
 
-/* Phones: one bar across the row, in the same three columns for every talk. */
+/* Phones: the arrow beside the title opens the details, two equal buttons fill the row. */
 @media (max-width: 759px) {
+  .t-row-inner {
+    position: relative;
+  }
+  .t-row-inner > h3 {
+    padding-right: 36px;
+  }
+  .t-row-inner .more {
+    position: absolute;
+    top: 5px;
+    right: -12px;
+    width: 48px;
+    margin: 0;
+    padding: 0 0 0 8px;
+    font-size: 0;
+    color: var(--ink);
+  }
+  .t-row-inner .more svg {
+    width: 16px;
+    height: 16px;
+  }
   .t-row-inner > .act {
     display: grid;
-    grid-template-columns: minmax(auto, 1fr) minmax(auto, 1.25fr) minmax(auto, 1.45fr);
+    grid-template-columns: 1fr 1fr;
     gap: 0;
   }
-  .t-row-inner > .act > * {
+  .t-row-inner .tick,
+  .t-row-inner .tick + * {
     justify-content: center;
     margin: 0;
   }
-  .t-row-inner > .act > * + * {
+  .t-row-inner .tick + * {
     margin-left: -2px;
   }
-  .t-row-inner .more,
   .t-row-inner > .act > .tick,
   .t-row-inner .state {
     border: 2px solid var(--line);
-  }
-}
-@media (max-width: 359px) {
-  .t-row-inner > .act > * {
-    padding: 0 4px;
   }
 }
