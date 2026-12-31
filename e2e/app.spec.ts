@@ -143,3 +143,12 @@ test('ticking by keyboard moves on to the next talk', async ({ page }) => {
   await page.keyboard.press('Enter')
   await expect(page.getByRole('button', { name: 'Watched: Filler 0' })).toBeFocused()
 })
+
+test('Share and Sort line up as one column', async ({ page }) => {
+  await page.setInputFiles('#file', calendar(all))
+  for (const width of [360, 412, 800, 1440]) {
+    await page.setViewportSize({ width, height: 800 })
+    const [share, sort] = await Promise.all(['#share', '#sort'].map((id) => page.locator(id).boundingBox()))
+    expect([sort!.x, sort!.width, sort!.height]).toEqual([share!.x, share!.width, share!.height])
+  }
+})
