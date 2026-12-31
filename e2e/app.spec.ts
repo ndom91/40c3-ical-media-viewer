@@ -149,6 +149,7 @@ test('Share and Sort line up as one column', async ({ page }) => {
   for (const width of [360, 412, 800, 1440]) {
     await page.setViewportSize({ width, height: 800 })
     const [share, sort] = await Promise.all(['#share', '#sort'].map((id) => page.locator(id).boundingBox()))
-    expect([sort!.x, sort!.width, sort!.height]).toEqual([share!.x, share!.width, share!.height])
+    // Firefox reports fractions of a pixel.
+    for (const side of ['x', 'width', 'height'] as const) expect(sort![side]).toBeCloseTo(share![side], 1)
   }
 })
